@@ -17,3 +17,5 @@ The report uses the packaged CSVs. The [capture guide](data_capture/README.md) d
 | [`testing_set/`](processed/testing_set/) | 2022–2025 | Evaluate forecasts on later dates. |
 
 Each split contains a `combined_returns.csv`. The other CSVs in [`processed/`](processed/) are per-series transformations. See the report for the full variable definitions and the interpretation of shared date labels.
+
+The processed column `target_return` records the log return to the next available gold observation. The models convert positive values to the up class and group zero and negative values as down or flat. The report renderer reads the three packaged splits directly.
