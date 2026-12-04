@@ -2,6 +2,8 @@
 
 This project tests whether global equity indices and US macroeconomic indicators improve forecasts of the direction of the next observed daily average gold price. It compares an empirical baseline, logistic regression, L1 and L2 regularization, and XGBoost using time-ordered training, validation, and test sets.
 
+On the 2022–2025 test set, the screened equity model reached **45.01% accuracy**, compared with **43.11%** for gold plus macroeconomic inputs and **54.28%** for gold history alone. Its log loss was higher than both baselines.
+
 - [Research report](R/report.html) and [R Markdown source](R/report.Rmd)
 - [Research presentation](outputs/pdf/gold_direction_presentation.pdf) and [LaTeX source](outputs/pdf/gold_direction_presentation.tex)
 
