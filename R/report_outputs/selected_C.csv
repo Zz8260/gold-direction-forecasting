@@ -1,0 +1,3 @@
+id,model,C,solver,validation_LogLoss,nonzero_features
+l1,L1 global logistic,0.001,liblinear,0.6859711558163838,2
+l2,L2 global logistic,0.001,newton-cholesky,0.724918892271065,34

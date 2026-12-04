@@ -1,0 +1,40 @@
+# Local environments, credentials and editor state
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.Renviron
+.Rhistory
+.RData
+.Rproj.user/
+.idea/
+.vscode/
+.DS_Store
+._*
+~$*
+
+# Generated caches and temporary files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.chart-data-*/
+*.aux
+*.log
+*.synctex.gz
+
+# Historical copies and local-only deliverables
+/data/archive/
+/outputs/classification_backup/
+/outputs/xgboost/archive/
+/R/project_report_submission.zip
+/R/README_submission.txt
+/outputs/gold_direction_presentation.pptx
+
+# Local credentials and private keys
+.netrc
+credentials.json
+secrets.json
+*.pem
+*.key

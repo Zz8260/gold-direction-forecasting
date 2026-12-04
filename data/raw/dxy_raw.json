@@ -1,0 +1,46 @@
+{
+  "dataset": "dxy",
+  "data_file": "dxy_raw.csv",
+  "description_zh": "原始日期及数值列拆分保存；所有行和缺失标记保持原样。JSON 为字段与来源说明。 历史扩展至2010–2025；原有记录不变；2010–2019补充来源、原始响应及验证见 reports/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772.json。source_details 保留初次下载信息。",
+  "columns": {
+    "observation_date": "源数据观测日期，格式未改写；不代表可获得数据的发布时间",
+    "DXY": "美元指数收盘点位，Yahoo Finance DX-Y.NYB"
+  },
+  "rows": 4917,
+  "valid_observations": 4025,
+  "missing_observations": 892,
+  "first_valid_date": "2010-01-04",
+  "last_valid_date": "2025-12-31",
+  "frequency": "daily",
+  "unit": "index points",
+  "provider": "Yahoo Finance",
+  "source_details": {
+    "name": "US Dollar Index (DXY)",
+    "symbol": "DX-Y.NYB",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "provider": "Yahoo Finance",
+    "unit": "index points",
+    "source_page": "https://finance.yahoo.com/quote/DX-Y.NYB/history/",
+    "valid_observations": 1510,
+    "first_valid_date": "2020-01-02",
+    "last_valid_date": "2025-12-31",
+    "coverage_warning": false,
+    "missing_on_union_dates": 369
+  },
+  "limitations": [
+    "Treasury series are daily constant-maturity market yields, not bond prices or investment returns.",
+    "DXY is the US Dollar Index, not FRED's broad trade-weighted dollar index.",
+    "Do not assume DXY closing values and Treasury observations were available at the same time.",
+    "FRED observations and Yahoo bars do not supply a verified historical publication timestamp.",
+    "Missing observations remain empty; source calendars differ and no zero returns are manufactured.",
+    "Provider and original index owner access/citation/redistribution terms apply.",
+    "Only response SHA256 hashes are retained; exact raw-response replay requires another download."
+  ],
+  "source_retrieved_at_utc": "2026-11-24T07:12:50.979341+00:00",
+  "organized_at_utc": "2026-11-24T07:26:21.517342+00:00",
+  "archived_source_csv": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/us_macro_daily_20261124T071250Z_5ee1c0dd84f747788d9497f8a07bd5d0.csv",
+  "archived_source_metadata": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/us_macro_daily_20261124T071250Z_5ee1c0dd84f747788d9497f8a07bd5d0_metadata.json",
+  "source_csv_sha256": "976217718ef777a06051e785408ff949c5da5c84f38aa20e18af39cfbbaa9f39",
+  "csv_sha256": "91a6851112bebe3dc3968453c2fb9ed2c11bb20081707c9721c53fc104f906e7"
+}

@@ -1,0 +1,5 @@
+excluded,retained,correlation
+lag_1_nasdaq,lag_1_sp500,0.9272623231193443
+lag_2_nasdaq,lag_2_sp500,0.927275684502867
+lag_3_nasdaq,lag_3_sp500,0.9258915571760151
+lag_5_nasdaq,lag_5_sp500,0.9284888583960814

@@ -1,0 +1,146 @@
+{
+  "requested_start": "2010-01-01",
+  "requested_end": "2025-12-31",
+  "preservation": "Only prepend 2010–2019; existing CSV header and body remain byte-for-byte intact. JSON field names and nesting preserved.",
+  "archive": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772",
+  "series": {
+    "gold": {
+      "status": "not_extended",
+      "reason": "当前进程没有 GOLD_API_KEY；黄金保持原样，请在已配置有效密钥的终端用 --only gold 补下载。"
+    },
+    "hsi": {
+      "status": "extended",
+      "added_rows": 2468,
+      "old_rows": 1561,
+      "new_rows": 4029,
+      "old_csv_sha256": "19a5c26dd90ad9491b1b8e5f55d317ad210d1acc47cc5aaafa90a5cfc4c02d73",
+      "new_csv_sha256": "cf11e5f99005fd9ac90614e65675c7a9f7de05dfa46e15e8a9c852105cbc9ce9",
+      "source": {
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EHSI",
+        "parameters": {
+          "period1": 1262275200,
+          "period2": 1577808000,
+          "interval": "1d",
+          "events": "history"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/8504e95b8b4d42be854e9d913c0c63106934dd8187c8c230dbc4aca228fdba84.response",
+        "load_method": "http_request",
+        "retrieved_at_utc": "2026-11-24T09:26:25.814723+00:00",
+        "sha256": "e708f428aae9a009b653b04946ea61b453fa0154e0eec4f24e0d10a184a94497",
+        "http_status": 200,
+        "provider": "Yahoo Finance",
+        "symbol": "^HSI",
+        "timezone": "Asia/Hong_Kong"
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true
+    },
+    "csi300": {
+      "status": "not_extended",
+      "reason": "HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Max retries exceeded with url: /api/qt/stock/kline/get?secid=1.000300&klt=101&fqt=0&beg=20100101&end=20191231&lmt=100000&fields1=f1%2Cf2%2Cf3%2Cf4%2Cf5%2Cf6&fields2=f51%2Cf52%2Cf53%2Cf54%2Cf55%2Cf56%2Cf57%2Cf58%2Cf59%2Cf60%2Cf61 (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))"
+    },
+    "nikkei225": {
+      "status": "extended",
+      "added_rows": 2469,
+      "old_rows": 1561,
+      "new_rows": 4030,
+      "old_csv_sha256": "c9020efbfc04b513d192a67495ee50d20bcbcb93ab6f267d7e8942c23fe6e8c6",
+      "new_csv_sha256": "ff1b8d255ad5466c020a74efa18f1bdd7492aff76d94414f5dd0176346746d45",
+      "source": {
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EN225",
+        "parameters": {
+          "period1": 1262271600,
+          "period2": 1577804400,
+          "interval": "1d",
+          "events": "history"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/e8d2bfa17293e6f3f8af39a3f22edea792e126b6151a61db56fa5d2d636b2c58.response",
+        "load_method": "http_request",
+        "retrieved_at_utc": "2026-11-24T09:26:32.481610+00:00",
+        "sha256": "abfa80fc8e2793262d2b256d96cf0aee441d1c89d3c6ff2d3dbec55c52a1330f",
+        "http_status": 200,
+        "provider": "Yahoo Finance",
+        "symbol": "^N225",
+        "timezone": "Asia/Tokyo"
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true
+    },
+    "stoxx600": {
+      "status": "extended",
+      "added_rows": 2510,
+      "old_rows": 1561,
+      "new_rows": 4071,
+      "old_csv_sha256": "a8e6c543428755f84c7417efc015731dffd823263c6c46b727a02c9b1ed3e9d9",
+      "new_csv_sha256": "ef9f562cba1a559621b0fe6afa7bf7a163793adbb96dbe9a47439b7957debe80",
+      "source": {
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5ESTOXX",
+        "parameters": {
+          "period1": 1262300400,
+          "period2": 1577833200,
+          "interval": "1d",
+          "events": "history"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/47cc73221a726760d8c170e8eebe632bd84e7ca9567f4d86bcbacc9e33a0c234.response",
+        "load_method": "http_request",
+        "retrieved_at_utc": "2026-11-24T09:26:33.099251+00:00",
+        "sha256": "5d921ebde6fff0c7dc2ac908d775563ec7912cdbb4c5c192d57f81bf84cb143b",
+        "http_status": 200,
+        "provider": "Yahoo Finance",
+        "symbol": "^STOXX",
+        "timezone": "Europe/Zurich"
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true
+    },
+    "vix": {
+      "status": "not_extended",
+      "reason": "FRED 请求失败：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+    },
+    "nasdaq100": {
+      "status": "not_extended",
+      "reason": "FRED 请求失败：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+    },
+    "sp500": {
+      "status": "not_extended",
+      "reason": "S&P500 跨来源重叠期核对需要 FRED：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+    },
+    "dxy": {
+      "status": "extended",
+      "added_rows": 3038,
+      "old_rows": 1879,
+      "new_rows": 4917,
+      "old_csv_sha256": "a4a190bcc9da2ee572bd2269595292ad9526d191a7d2520f50503ebd03544b7a",
+      "new_csv_sha256": "91a6851112bebe3dc3968453c2fb9ed2c11bb20081707c9721c53fc104f906e7",
+      "source": {
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB",
+        "parameters": {
+          "period1": 1262322000,
+          "period2": 1577854800,
+          "interval": "1d",
+          "events": "history"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/cbf7988d0510c5bdd6d94a442e826d131e43e73aa812c7c41dc96876aa7072a0.response",
+        "load_method": "http_request",
+        "retrieved_at_utc": "2026-11-24T09:26:34.128744+00:00",
+        "sha256": "953233a1337b90805ac43ead12d224aa051374a1767b5d12f6ac10c3360f166f",
+        "http_status": 200,
+        "provider": "Yahoo Finance",
+        "symbol": "DX-Y.NYB",
+        "timezone": "America/New_York"
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true
+    },
+    "dgs2": {
+      "status": "not_extended",
+      "reason": "FRED 请求失败：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+    },
+    "dgs10": {
+      "status": "not_extended",
+      "reason": "FRED 请求失败：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+    }
+  },
+  "paid_api_cost": 0,
+  "elapsed_seconds": 11.902414
+}

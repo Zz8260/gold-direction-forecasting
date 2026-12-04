@@ -1,0 +1,59 @@
+{
+  "dataset": "nikkei225",
+  "data_file": "nikkei225_raw.csv",
+  "description_zh": "原始日期及数值列拆分保存；所有行和缺失标记保持原样。JSON 为字段与来源说明。 历史扩展至2010–2025；原有记录不变；2010–2019补充来源、原始响应及验证见 reports/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772.json。source_details 保留初次下载信息。",
+  "columns": {
+    "observation_date": "源数据观测日期，格式未改写；不代表可获得数据的发布时间",
+    "NIKKEI225": "日经225收盘点位，JPY 计价口径"
+  },
+  "rows": 4030,
+  "valid_observations": 3913,
+  "missing_observations": 117,
+  "first_valid_date": "2010-01-04",
+  "last_valid_date": "2025-12-30",
+  "frequency": "daily close",
+  "unit": "Local-currency price index points, not ETF or total-return prices",
+  "provider": "Yahoo Finance",
+  "source_details": {
+    "name": "Nikkei 225",
+    "symbol": "^N225",
+    "currency": "JPY",
+    "timezone": "Asia/Tokyo",
+    "provider": "Yahoo Finance",
+    "source_page": "https://finance.yahoo.com/quote/%5EN225/history/",
+    "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/%5EN225",
+    "parameters": {
+      "period1": 1577804400,
+      "period2": 1767193200,
+      "interval": "1d",
+      "events": "history"
+    },
+    "request_attempts": 1,
+    "load_method": "http_request",
+    "http_status": 200,
+    "retrieved_at_utc": "2026-11-24T06:59:51.452339+00:00",
+    "validation_status": "passed",
+    "observations": 1465,
+    "valid_observations": 1465,
+    "null_close_observations": 0,
+    "first_valid_date": "2020-01-06",
+    "last_valid_date": "2025-12-30",
+    "gaps_over_7_days": 0,
+    "coverage_warning": false,
+    "missing_on_union_dates": 96,
+    "original_response_sha256": "2c2608869deaef1ec37a7edff956534d5987a841884d6e82bb0929d65e076ae6"
+  },
+  "limitations": [
+    "Same calendar dates across countries do not imply simultaneous information availability.",
+    "Bar timestamps do not establish when the final closing value became available.",
+    "Yahoo chart and Eastmoney are public but unofficial programmatic interfaces; access may change.",
+    "Original index and data provider access, citation and redistribution terms apply.",
+    "Missing dates are not automatically classified as holidays; inspect coverage and gaps."
+  ],
+  "source_retrieved_at_utc": "2026-11-24T06:59:50.101669+00:00",
+  "organized_at_utc": "2026-11-24T07:26:21.517342+00:00",
+  "archived_source_csv": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/global_indices_daily_close_20261124T065950Z_807717da8dcf4597a8007fe86c3d1823.csv",
+  "archived_source_metadata": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/global_indices_daily_close_20261124T065950Z_807717da8dcf4597a8007fe86c3d1823_metadata.json",
+  "source_csv_sha256": "e34dbf939879d19159fe21a1722aaac67957890cf775f49dac66da203b6c8b72",
+  "csv_sha256": "ff1b8d255ad5466c020a74efa18f1bdd7492aff76d94414f5dd0176346746d45"
+}

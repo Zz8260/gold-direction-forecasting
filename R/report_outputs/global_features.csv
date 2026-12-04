@@ -1,0 +1,39 @@
+group,feature,retained
+Gold,lag_1_gold,True
+Gold,lag_2_gold,True
+Gold,lag_3_gold,True
+Gold,lag_5_gold,True
+Macro,DGS10,True
+Macro,DGS2,True
+Macro,DXY,True
+Macro,VIX,True
+Equity returns,lag_1_sp500,True
+Equity returns,lag_1_stoxx600,True
+Equity returns,lag_1_nikkei,True
+Equity returns,lag_1_csi,True
+Equity returns,lag_1_hsi,True
+Equity returns,lag_1_nasdaq,False
+Equity returns,lag_2_sp500,True
+Equity returns,lag_2_stoxx600,True
+Equity returns,lag_2_nikkei,True
+Equity returns,lag_2_csi,True
+Equity returns,lag_2_hsi,True
+Equity returns,lag_2_nasdaq,False
+Equity returns,lag_3_sp500,True
+Equity returns,lag_3_stoxx600,True
+Equity returns,lag_3_nikkei,True
+Equity returns,lag_3_csi,True
+Equity returns,lag_3_hsi,True
+Equity returns,lag_3_nasdaq,False
+Equity returns,lag_5_sp500,True
+Equity returns,lag_5_stoxx600,True
+Equity returns,lag_5_nikkei,True
+Equity returns,lag_5_csi,True
+Equity returns,lag_5_hsi,True
+Equity returns,lag_5_nasdaq,False
+Equity volatility,sp500_past_volatility,True
+Equity volatility,stoxx600_past_volatility,True
+Equity volatility,nikkei_past_volatility,True
+Equity volatility,csi_past_volatility,True
+Equity volatility,hsi_past_volatility,True
+Equity volatility,nasdaq_past_volatility,True

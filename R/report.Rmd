@@ -1,0 +1,504 @@
+---
+title: "Can Global Market Information Predict Gold's Next Move?"
+subtitle: "Gold direction forecasting with logistic regression and boosted trees"
+output:
+  html_document:
+    theme: readable
+    toc: true
+    toc_depth: 2
+    number_sections: true
+    code_folding: hide
+    self_contained: true
+    mathjax: null
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=TRUE, message=FALSE, warning=TRUE,
+                     fig.width=9, fig.height=4.3, fig.align="center", dpi=130)
+report_dir <- dirname(normalizePath(knitr::current_input(dir=TRUE)))
+project_root <- normalizePath(file.path(report_dir, ".."))
+result_dir <- file.path(report_dir, "report_outputs")
+
+# Prefer the Python environment used by the notebooks; allow an explicit override.
+python_candidates <- unique(c(Sys.getenv("REPORT_PYTHON"), Sys.which("python3.12"), Sys.which("python3")))
+python_candidates <- python_candidates[nzchar(python_candidates)]
+python <- NULL
+for (candidate in python_candidates) {
+  status <- suppressWarnings(system2(candidate, c("-c", shQuote("import numpy, pandas, scipy, sklearn, statsmodels, xgboost")),
+                                    stdout=FALSE, stderr=FALSE))
+  if (identical(status, 0L)) { python <- candidate; break }
+}
+if (is.null(python)) stop("Set REPORT_PYTHON to a Python with packages in requirements-report.txt.")
+
+# Recompute the models at every knit; do not rely on saved notebook outputs.
+log_file <- tempfile(fileext=".log")
+status <- system2(python, shQuote(file.path(report_dir, "report_models.py")), stdout=log_file, stderr=log_file)
+if (status != 0) stop(paste(readLines(log_file, warn=FALSE), collapse="\n"))
+read_result <- function(name) read.csv(file.path(result_dir, name), stringsAsFactors=FALSE, check.names=FALSE)
+metrics <- read_result("metrics.csv")
+coverage <- read_result("sample_coverage.csv")
+predictions <- read_result("test_predictions.csv")
+curve <- read_result("xgb_learning_curve.csv")
+counts <- read_result("confusion_counts.csv")
+selected_C <- read_result("selected_C.csv")
+xgb_trials <- read_result("validation_xgb_trials.csv")
+coefficients <- read_result("logistic_coefficients.csv")
+global_features <- read_result("global_features.csv")
+global_inputs <- global_features$feature[tolower(global_features$retained)=="true"]
+correlation_frame <- read_result("feature_correlations.csv")
+predictor_cor <- as.matrix(correlation_frame[-1L])
+rownames(predictor_cor) <- correlation_frame$feature
+excluded_features <- read_result("correlation_exclusions.csv")
+
+test_metrics <- metrics[metrics$split=="test",]
+test_counts <- counts[counts$split=="test",]
+prior <- test_metrics[test_metrics$id=="prior",]
+xgb_result <- test_metrics[test_metrics$id=="xgb",]
+original_xgb_result <- test_metrics[test_metrics$id=="xgb_original",]
+l2_result <- test_metrics[test_metrics$id=="l2",]
+best_rounds <- curve$round[which.min(curve$valid_LogLoss)]
+prior_accuracy <- sprintf("%.2f%%", 100*prior$Accuracy)
+
+raw_info <- data.frame(
+  key=c("gold", "hsi", "csi300", "nikkei225", "stoxx600", "nasdaq100", "sp500", "vix", "dxy", "dgs2", "dgs10"),
+  series=c("Gold daily average", "Hang Seng", "CSI 300", "Nikkei 225", "STOXX Europe 600", "Nasdaq-100", "S&P 500", "VIX", "US Dollar Index", "US 2-year yield", "US 10-year yield"),
+  unit=c("USD per troy ounce", rep("Index points", 8), "Percent", "Percent"),
+  column=c("avg_price", "HSI", "CSI300", "NIKKEI225", "STOXX600", "NASDAQ100", "SP500", "VIX", "DXY", "DGS2", "DGS10"),
+  source=c("Gold API", rep("Yahoo Finance / Eastmoney / Tencent / FRED", 6), "FRED", "Yahoo Finance", "FRED", "FRED")
+)
+read_raw <- function(key, column) {
+  frame <- read.csv(file.path(project_root, "data/raw", paste0(key, "_raw.csv")),
+                    na.strings=c("", ".", "NA"), stringsAsFactors=FALSE)
+  data.frame(day=as.Date(substr(frame$day, 1, 10)), value=frame[[column]])
+}
+raw_series <- lapply(seq_len(nrow(raw_info)), function(i) read_raw(raw_info$key[i], raw_info$column[i]))
+names(raw_series) <- raw_info$key
+fmt <- function(x, digits=3) formatC(x, format="f", digits=digits)
+```
+
+# Research question
+
+**Can gold's recent returns, global stock markets and macroeconomic indicators help predict whether gold will rise at its next observation?**
+
+The models estimate the probability of an increase in gold's daily average price at the next available observation. A probability of at least 0.5 gives an **up** prediction. Lower probabilities give a **down or unchanged** prediction.
+
+The analysis compares Gold History and Gold + Macro with three global logistic models. The first uses the most recent equity returns, the second adds all available equity lags and volatility measures, and the third screens out highly correlated equity columns. L1, L2 and XGBoost then use the screened inputs.
+
+# Data
+
+## Sources and sample
+
+The raw data cover 2010–2025. Gold is a **daily average price in USD per troy ounce**, not an ETF price or a daily closing price. Stock indices are closing levels; DXY is an index; VIX measures expected volatility; Treasury series are yields rather than bond prices.
+
+```{r raw-coverage}
+# Coverage is calculated from the supplied files, not typed into the report.
+raw_coverage <- do.call(rbind, lapply(seq_len(nrow(raw_info)), function(i) {
+  series <- raw_series[[i]]
+  observed <- series$day[!is.na(series$value)]
+  data.frame(Series=raw_info$series[i], First=min(observed), Last=max(observed))
+}))
+knitr::kable(raw_coverage, row.names=FALSE)
+```
+
+Data were obtained from Gold API, FRED, Yahoo Finance, Eastmoney and Tencent Finance. Earlier S&P 500 history combines Yahoo and available FRED observations; earlier CSI 300 history uses Tencent after an overlap check with the original Eastmoney data. The included JSON files retain source notes. Provider terms continue to apply to the included data.
+
+## What do the price charts show?
+
+```{r gold-trend}
+# The graph uses existing price levels. It does not alter model inputs.
+gold <- raw_series$gold
+plot(gold$day, gold$value, type="l", col="#AA7C20", lwd=1.3,
+     xlab="Year", ylab="USD per troy ounce", main="Gold daily average price")
+```
+
+Gold's long-run level rises over this sample, but it also experiences declines and sharp fluctuations. A rising long-run price does not mean that the next observation's direction is easy to predict.
+
+```{r equity-trends}
+keys <- c("nasdaq100", "sp500", "hsi", "csi300", "nikkei225", "stoxx600")
+# Rebase only the chart so that different index units can be compared.
+valid_days <- lapply(raw_series[keys], function(x) x$day[!is.na(x$value)])
+common_days <- Reduce(intersect, lapply(valid_days, as.character))
+base_day <- as.Date(min(common_days))
+colors <- c("#287A8E", "#66559A", "#D27D40", "#42885C", "#B34E68", "#807535")
+rebased <- lapply(keys, function(key) {
+  x <- raw_series[[key]]
+  baseline <- x$value[x$day==base_day]
+  x$value <- 100*x$value/baseline
+  x[x$day>=base_day,]
+})
+plot(range(do.call(c, lapply(rebased, function(x) x$day))),
+     range(do.call(c, lapply(rebased, function(x) x$value)), na.rm=TRUE),
+     type="n", xlab="Year", ylab="Index (common start = 100)", main="Different markets, different paths")
+for (i in seq_along(rebased)) lines(rebased[[i]]$day, rebased[[i]]$value, col=colors[i], lwd=1.1)
+legend("topleft", c("Nasdaq-100", "S&P 500", "Hang Seng", "CSI 300", "Nikkei 225", "STOXX 600"),
+       col=colors, lty=1, cex=0.75, bty="n", ncol=2)
+```
+
+The indices have different long-run paths. This motivates examining several markets, but the chart alone cannot establish that their returns predict gold. Model inputs remain in their existing CSV scales; the rebasing above is only for visualization.
+
+# Data processing and variable construction
+
+The preparation code is in `data/processed/data_processing.ipynb`. It transforms each series on its own observation calendar, joins the resulting tables by date, and then divides the joined table into three periods. The report fits the models from the resulting CSV files using the feature values already stored there.
+
+## From price levels to predictors
+
+The CSV files supply the date labels. For gold, the notebook takes the calendar date from the UTC timestamp. For the stock indices and macro series, it uses their existing `day` labels. In each equity series, the notebook removes missing closes before taking lags, so an observation's previous close may be several calendar days earlier. It then drops the first rows where the five required past prices are unavailable. The gold series also loses its last row because that row has no next observation for the target.
+
+Let `P[t]` be the price or index level at the current observation within its own series. The notebook constructs these inputs:
+
+| Input | Calculation on the source series | Purpose |
+|:--|:--|:--|
+| `lag_1_*` | `log(P[t] / P[t-1])` | Most recent one-period move |
+| `lag_2_*` | `log(P[t-1] / P[t-2])` | The preceding one-period move |
+| `lag_3_*` | `log(P[t-2] / P[t-3])` | The one-period move two observations earlier |
+| `lag_5_*` | `log(P[t-4] / P[t-5])` | The one-period move four observations earlier |
+| `*_past_volatility` | Sample standard deviation of `P[t-1]` through `P[t-5]` | Recent dispersion in equity index points |
+| `DGS2`, `DGS10` | Each reported yield divided by 10 | Short- and long-term US interest rates |
+| `DXY` | `log(DXY / 100)` | Dollar index level relative to 100 on a log scale |
+| `VIX` | `log(VIX / 20)` | VIX level relative to 20 on a log scale |
+
+The number in each lag name identifies which **one-period** return the column stores. For example, `lag_5_gold` measures the change from the fifth to the fourth previous observation. The equity dispersion columns are in index points and are available in the combined table. The fitted models in this report use the return and macro columns listed below.
+
+## Predictor correlations and equity screening
+
+The Pearson matrix compares pairs of predictor columns on the same **training** dates. The matrix includes all **`r ncol(predictor_cor)`** inputs considered for the full global model. Equity returns appear at lags **1, 2, 3 and 5**. The processed files supply these four lags and six measures of past price dispersion. In particular, the fourth-lag return is absent from the source tables.
+
+```{r predictor-correlation, fig.height=8.6, fig.width=10, fig.alt="Training-set Pearson correlation heatmap for all candidate gold, macro, and equity features."}
+# Each colored cell is the correlation of its row and column.
+n <- ncol(predictor_cor)
+labels <- sub("_past_volatility$", " vol", colnames(predictor_cor))
+cell_colors <- colorRampPalette(c("#93603e","#ffffff","#286c83"))(101)
+old_par <- par(mar=c(7,7,3,1))
+image(seq_len(n), seq_len(n), predictor_cor[,n:1],
+      col=cell_colors, zlim=c(-1,1), asp=1, axes=FALSE, xlab="", ylab="",
+      main="Training-set Pearson correlations")
+axis(1, at=seq_len(n), labels=labels, las=2, cex.axis=0.66, tick=FALSE)
+axis(2, at=seq_len(n), labels=rev(labels), las=1, cex.axis=0.66, tick=FALSE)
+par(old_par)
+```
+
+Blue indicates positive correlation, brown indicates negative correlation, and pale cells indicate values near zero. A strong pairwise correlation can indicate that two inputs convey similar information.
+
+```{r exact-correlations, results="asis"}
+# The complete numerical matrix is available on demand in the HTML.
+cat('<details><summary>View all Pearson coefficients</summary><div style="overflow-x:auto;">\n')
+knitr::kable(predictor_cor, format="html", digits=3,
+             table.attr='style="white-space:nowrap;font-size:0.85em"') |> cat()
+cat('</div></details>\n')
+```
+
+The screen keeps all eight Gold + Macro inputs and considers equity returns in lag order, followed by the volatility measures. Within each lag, S&P 500 takes priority over Nasdaq-100 because it covers a broader set of US stocks. The screen excludes an equity column when its **absolute** Pearson correlation with any already retained input is **at least 0.85**. This fixed cutoff uses training predictors alone. The validation and test sets receive the resulting feature list.
+
+```{r equity-exclusions}
+knitr::kable(excluded_features, digits=3, row.names=FALSE,
+             col.names=c("Excluded column","Retained counterpart","Training correlation"))
+```
+
+The screen removes the four Nasdaq-100 returns and keeps their S&P 500 counterparts. Nasdaq-100 volatility stays in the model. The screened set contains **`r length(global_inputs)`** predictors. This filter reduces redundancy among predictors. The forecast comparison below evaluates their contribution to predicting gold.
+
+## Target and date alignment
+
+For a gold row at observation `t`, the notebook computes `target_return = log(P[t+1] / P[t])`. The classifier takes its sign as the label. Because the target is constructed before the cross-market join, the next observation is defined by the gold series even if its date is absent from the combined table.
+
+```{r label-example, eval=FALSE}
+# Create the label from the next-observation return in the combined table.
+target_up <- as.integer(target_return > 0)
+```
+
+The two Treasury yield tables first join by `day`. The notebook then uses `reduce(inner_join, by = "day")` to combine gold, six equity indices, the Treasury table, DXY and VIX. A date survives when every prepared table contains that date. This reduces coverage when markets have different holidays or when required data are missing. The resulting sample has **`r format(sum(coverage$rows), big.mark=",")`** rows. The join aligns date labels. Publication times and market closing times can still differ within a day.
+
+## How the three datasets are used
+
+The notebook splits the joined rows chronologically at the start of 2018 and 2022. The table shows the observed boundaries and class balance. An unchanged price has label 0.
+
+```{r split-table}
+sample_table <- coverage[c("split", "rows", "first_day", "last_day", "up_share", "flat_count")]
+sample_table$split <- c("Training", "Validation", "Test")
+names(sample_table) <- c("Set", "Rows", "First date", "Last date", "Up (%)", "Unchanged")
+sample_table[["Up (%)"]] <- round(100*sample_table[["Up (%)"]], 2)
+knitr::kable(sample_table, row.names=FALSE)
+```
+
+| Dataset | L1 and L2 logistic regression | XGBoost |
+|:--|:--|:--|
+| Training | Estimate the intercept and coefficients for each candidate `C`. | Learn the tree splits and leaf scores for each candidate configuration. |
+| Validation | Compare the candidates' LogLoss and choose one `C` per penalty. | Choose the stopping round for each configuration and compare their best validation LogLoss. |
+| Test | Apply each selected model and count correct and incorrect directions. | Apply the selected trees and compare their predictions with the original configuration and the benchmark. |
+
+The training set also supplies the benchmark probability, the historical fraction of up observations. Model selection uses validation probabilities and their labels. The test results below are calculated after applying the selected settings.
+
+## Descriptive statistics
+
+Each continuous-variable table shows the number of observed values (*N*), mean, sample standard deviation (*SD*), minimum, 25th percentile, median, 75th percentile and maximum.
+
+### Original market series
+
+Each raw series is summarized on its own observation calendar and in its original units. Observation counts can differ because the sources cover different dates and market holidays.
+
+```{r descriptive-raw}
+describe <- function(x) {
+  # Count observed values and calculate percentiles within each variable.
+  observed <- x[!is.na(x)]
+  quartiles <- quantile(observed, c(0, 0.25, 0.5, 0.75, 1), names=FALSE)
+  c(N=length(observed), Mean=mean(observed), SD=sd(observed),
+    Min=quartiles[1], P25=quartiles[2], Median=quartiles[3],
+    P75=quartiles[4], Max=quartiles[5])
+}
+
+raw_stats <- t(vapply(raw_series, function(series) describe(series$value), numeric(8)))
+knitr::kable(data.frame(Series=raw_info$series, Unit=raw_info$unit, raw_stats),
+             row.names=FALSE, digits=2, caption="Summary of the original market series")
+```
+
+### Model predictors and outcome
+
+These statistics pool the joined training, validation and test rows for a description of the study sample. The table includes every candidate predictor, including the four Nasdaq-100 returns excluded by the training-only screen. Each predictor is shown on its stored model scale. Equity dispersion is expressed in index points, and the yields, DXY and VIX use the transformations defined above.
+
+```{r descriptive-model}
+# Read the same three processed files used by the model script.
+split_dirs <- c("training_set", "validating_set", "testing_set")
+split_paths <- file.path(project_root, "data/processed", split_dirs, "combined_returns.csv")
+model_data <- do.call(rbind, lapply(split_paths, read.csv, check.names=FALSE))
+
+model_variables <- c(global_features$feature, "target_return")
+model_groups <- c(global_features$group, "Outcome")
+model_stats <- t(vapply(model_data[model_variables], describe, numeric(8)))
+knitr::kable(data.frame(Variable=model_variables, Group=model_groups, model_stats),
+             row.names=FALSE, digits=4, caption="Summary of model variables across the three datasets")
+```
+
+The binary outcome assigns positive next-observation log returns to **Up** and groups zero returns with **Down or unchanged**.
+
+```{r descriptive-outcome}
+# Use the same binary label as the classifiers and retain both classes in the summary.
+direction <- factor(model_data$target_return > 0, levels=c(FALSE, TRUE),
+                    labels=c("Down or unchanged", "Up"))
+class_counts <- table(direction)
+knitr::kable(data.frame(Direction=names(class_counts), N=as.integer(class_counts),
+                        "Share (%)"=as.numeric(100 * prop.table(class_counts)),
+                        check.names=FALSE),
+             row.names=FALSE, digits=2, caption="Class balance in the pooled model sample")
+```
+
+# Models and parameter selection
+
+## Logistic regression and L1/L2 penalties
+
+Logistic regression turns a weighted sum of the inputs into an up probability. Gold History uses the four gold returns. Gold + Macro adds the four macro inputs. The previous global specification then adds the six most recent equity returns. The full specification brings in the remaining equity lags and all six volatility measures. The screened specification uses the retained columns listed below. L1, L2 and both XGBoost configurations use this same screened set.
+
+```{r feature-groups}
+# Display the CSV names used by the full and screened models.
+feature_table <- do.call(rbind, lapply(unique(global_features$group), function(group) {
+  rows <- global_features[global_features$group==group,]
+  data.frame(Group=group, Columns=paste(rows$feature,collapse=", "),
+             Full=nrow(rows), Screened=sum(rows$feature %in% global_inputs))
+}))
+knitr::kable(feature_table, row.names=FALSE,
+             col.names=c("Group","Exact candidate columns","Full count","Screened count"))
+```
+
+L1 penalizes the absolute values of the coefficients and can set some of them exactly to zero. L2 penalizes their squared values and generally keeps them nonzero while reducing their magnitude. The inverse penalty parameter `C` controls both models. A smaller `C` applies a stronger penalty.
+
+For each penalty, the grid is `np.logspace(-3, 3, 10)`, which gives ten logarithmically spaced `C` values from **0.001 to 1,000**. The code fits each candidate on the training set, predicts the validation probabilities, and retains the candidate with the lowest validation LogLoss. LogLoss rewards assigning higher probabilities to outcomes that occur. The chosen coefficients are then used directly to predict the test set.
+
+```{r logistic-tuning}
+logistic_summary <- selected_C[c("model", "C", "solver", "validation_LogLoss", "nonzero_features")]
+knitr::kable(logistic_summary, digits=6, row.names=FALSE,
+             col.names=c("Model", "Selected C", "Solver", "Validation LogLoss", "Nonzero inputs"))
+```
+
+Both penalties select **C = 0.001**, the strongest penalty in the search grid. L1 retains two nonzero coefficients, both on past equity price dispersion, while L2 keeps all `r length(global_inputs)` coefficients nonzero. L1 uses the `liblinear` solver on the existing input scales, with `intercept_scaling=100` to reduce the penalty on the intercept. The input scales affect which coefficients are most strongly shrunk.
+
+```{r coefficient-table}
+# Match each coefficient by name across the three global logistic fits.
+term_order <- c("const", global_inputs)
+coefficient_table <- data.frame(Term=c("Intercept", term_order[-1L]))
+for (name in c("Global Logistic (screened)","L1 global logistic","L2 global logistic")) {
+  estimates <- coefficients[coefficients$model==name,]
+  coefficient_table[[name]] <- estimates$coefficient[match(term_order, estimates$term)]
+}
+knitr::kable(coefficient_table, digits=6, row.names=FALSE)
+```
+
+## XGBoost
+
+XGBoost combines small trees that each update the estimated probability. The comparison held the `r length(global_inputs)` screened Global Logistic inputs fixed and tested **27 configurations** across tree depths `1, 2, 3`, learning rates `0.01, 0.03, 0.05`, and `min_child_weight` values `1, 5, 10`. A larger child weight requires more evidence to create a leaf. Each run allowed up to 1,000 rounds, with early stopping after 50 rounds without validation LogLoss improvement. Both leaf-weight penalties stayed at zero.
+
+```{r xgboost-settings}
+# Match the Python search rule so the displayed settings refer to the fitted model.
+ranked <- with(xgb_trials, order(validation_LogLoss, max_depth, best_rounds,
+                               -min_child_weight, learning_rate))
+xgb_comparison <- rbind(xgb_trials[xgb_trials$original=="True",], xgb_trials[ranked[1L],])
+xgb_comparison <- cbind(Model=c("Untuned", "Selected"), xgb_comparison)
+knitr::kable(xgb_comparison[c("Model","max_depth","learning_rate","min_child_weight","best_rounds","validation_LogLoss")],
+             digits=6, row.names=FALSE,
+             col.names=c("Model","Depth","Learning rate","Minimum child weight","Best round","Validation LogLoss"))
+```
+
+Both rows use the same screened inputs. The untuned row uses the original tree settings with the global inputs. The selected row gives the lowest validation LogLoss in this grid, with ties resolved in favor of shallower trees, fewer rounds, and then a larger minimum child weight.
+
+# Prediction results {#results}
+
+## Confusion matrices on the test set
+
+The positive class is **up**. In each matrix, rows give the actual outcome and columns give the predicted outcome.
+
+| Actual / predicted | Down or unchanged | Up |
+|:--|:--:|:--:|
+| Down or unchanged | TN (correctly predicts no increase) | FP (false up call) |
+| Up | FN (missed increase) | TP (correct up call) |
+
+```{r test-counts}
+# Each row contains the four cells from one model's confusion matrix.
+knitr::kable(test_counts[c("model","TN","FP","FN","TP")], row.names=FALSE,
+             col.names=c("Model","TN","FP","FN","TP"))
+```
+
+```{r confusion-plots, fig.height=3.4, fig.alt="Test confusion matrices for L1, L2 and tuned XGBoost. Each cell shows its count."}
+# Shade cells using one count scale across all three matrices.
+shown <- test_counts[match(c("l1","l2","xgb"), test_counts$id),]
+palette <- colorRampPalette(c("#edf3f5","#26758b"))(101)
+max_count <- max(shown[c("TN","FP","FN","TP")])
+old_par <- par(mfrow=c(1,3), mar=c(3.7,4.7,3,0.9), mgp=c(2.2,0.7,0))
+for (i in seq_len(nrow(shown))) {
+  row <- shown[i,]
+  plot.new()
+  plot.window(xlim=c(0.5,2.5), ylim=c(0.5,2.5), xaxs="i", yaxs="i")
+  values <- as.numeric(row[c("TN","FP","FN","TP")])
+  x <- c(1,2,1,2)
+  y <- c(2,2,1,1)
+  rect(x-0.5,y-0.5,x+0.5,y+0.5,col=palette[1L+round(100*values/max_count)],border="white")
+  text(x,y,paste(c("TN","FP","FN","TP"), values, sep="\n"),
+       col=ifelse(values/max_count>0.65,"white","#17323d"), font=2)
+  axis(1,at=1:2,labels=c("Down/flat","Up"),tick=FALSE,cex.axis=0.9)
+  axis(2,at=1:2,labels=c("Up","Down/flat"),las=1,tick=FALSE,cex.axis=0.9)
+  title(main=row$model)
+  mtext("Predicted",side=1,line=2)
+}
+par(old_par)
+```
+
+## Metrics calculated from the matrices
+
+Accuracy counts all correct predictions. Precision asks what share of up calls were correct. Up recall counts the fraction of increases detected, and down/flat recall counts the fraction of non-increases detected. Balanced accuracy averages the two recall rates and gives each class equal weight. F1 summarizes up precision and up recall.
+
+```{r matrix-metrics}
+# Calculate the scores directly from the four test counts.
+matrix_metrics <- with(test_counts, data.frame(
+  Model=model,
+  Accuracy=(TP+TN)/(TP+TN+FP+FN),
+  Precision=TP/(TP+FP),
+  Up_recall=TP/(TP+FN),
+  Down_flat_recall=TN/(TN+FP),
+  Balanced_accuracy=(TP/(TP+FN)+TN/(TN+FP))/2,
+  F1=2*TP/(2*TP+FP+FN)
+))
+matrix_metrics[-1] <- lapply(matrix_metrics[-1], function(score) round(100*score,2))
+knitr::kable(matrix_metrics,row.names=FALSE,
+             col.names=c("Model","Accuracy %","Precision %","Up recall %","Down/flat recall  %",
+                         "Balanced accuracy %","F1 %"))
+```
+
+L1 and tuned XGBoost classify every test observation as up. Both match the training-prior benchmark at **`r prior_accuracy`** accuracy and correctly identify zero down/flat observations. L2 correctly identifies **`r test_counts$TN[test_counts$id=="l2"]`** down/flat observations and **`r test_counts$TP[test_counts$id=="l2"]`** increases. It achieves **`r fmt(100*l2_result$Accuracy,2)`%** test accuracy and **`r fmt(100*l2_result$Balanced_accuracy,2)`%** balanced accuracy.
+
+Tuned XGBoost reduces validation LogLoss from **`r fmt(xgb_comparison$validation_LogLoss[1],6)`** to **`r fmt(xgb_comparison$validation_LogLoss[2],6)`**. Test LogLoss increases from **`r fmt(original_xgb_result$LogLoss,6)`** to **`r fmt(xgb_result$LogLoss,6)`**, and the tuned model's test ROC-AUC is **`r fmt(xgb_result$ROC_AUC)`**.
+
+## Do additional equity variables improve the forecasts?
+
+The logistic models below share the same training rows, evaluation dates and 0.5 classification threshold. The lag-1 row gives the previous global specification. The full and screened rows show how adding the extra lags and volatility measures, then filtering correlated inputs, changes the forecasts.
+
+```{r incremental-effect}
+# Compare held-out scores on the same rows for each specification.
+comparison_ids <- c("gold","macro","global_lag1","global_full","global")
+comparison <- metrics[metrics$id %in% comparison_ids,]
+comparison$Inputs <- c(gold=4, macro=8, global_lag1=14,
+                       global_full=ncol(predictor_cor), global=length(global_inputs))[comparison$id]
+comparison$Set <- ifelse(comparison$split=="valid","Validation","Test")
+comparison$Accuracy <- 100*comparison$Accuracy
+comparison$Balanced_accuracy <- 100*comparison$Balanced_accuracy
+knitr::kable(comparison[c("Set","model","Inputs","Accuracy","Balanced_accuracy","ROC_AUC","LogLoss")],
+             digits=c(0,0,0,2,2,4,5), row.names=FALSE,
+             col.names=c("Set","Logistic model","Inputs","Accuracy %","Balanced accuracy %","ROC-AUC","LogLoss"))
+```
+
+```{r report-test-values, include=FALSE}
+test_comparison <- comparison[comparison$split=="test",]
+rownames(test_comparison) <- test_comparison$id
+```
+
+On validation, both expanded models have lower accuracy and higher LogLoss than Gold History and Gold + Macro. On the test set, screening reduces LogLoss from **`r fmt(test_comparison["global_full","LogLoss"],5)`** to **`r fmt(test_comparison["global","LogLoss"],5)`** relative to the full model, while accuracy moves from **`r fmt(test_comparison["global_full","Accuracy"],2)`%** to **`r fmt(test_comparison["global","Accuracy"],2)`%**. Both are also below the lag-1 global model's **`r fmt(test_comparison["global_lag1","Accuracy"],2)`%** test accuracy.
+
+The screened model improves test accuracy over Gold + Macro by **`r fmt(test_comparison["global","Accuracy"]-test_comparison["macro","Accuracy"],2)` percentage points** and raises ROC-AUC slightly. It has lower accuracy than Gold History (**`r fmt(test_comparison["gold","Accuracy"],2)`%**) and higher LogLoss than either baseline. The extra variables and the correlation screen provide a limited, metric-dependent gain in this sample. The test period has already been inspected, so these are exploratory comparisons.
+
+## Learning curve and predicted probabilities
+
+```{r learning-curve, fig.alt="Training and validation log loss for tuned XGBoost with the selected round marked."}
+plot(curve$round, curve$train_LogLoss, type="l", col="#287A8E", lwd=1.3,
+     ylim=range(curve[c("train_LogLoss","valid_LogLoss")]),
+     xlab="Boosting round", ylab="LogLoss", main="XGBoost learning curve")
+lines(curve$round, curve$valid_LogLoss, col="#BB6A2E", lwd=1.3)
+abline(v=best_rounds, lty=2, col="#555555")
+legend("right", c("Training", "Validation", paste("Selected round",best_rounds)),
+       col=c("#287A8E","#BB6A2E","#555555"), lty=c(1,1,2), bty="n")
+```
+
+The selected model uses the first **`r best_rounds`** rounds, where validation LogLoss is lowest. Further rounds lower training loss while validation loss rises.
+
+```{r prediction-chart, fig.height=6.6, fig.alt="Test probabilities for L1, L2 and tuned XGBoost. Point colors show actual direction and a dashed line shows the 0.5 threshold."}
+# Use a common probability scale and color the points by the actual direction.
+dates <- as.Date(predictions$day)
+years <- seq(as.Date(format(min(dates), "%Y-01-01")), max(dates), by="year")
+actual_colors <- c("#9c4f34","#287A8E")
+point_colors <- adjustcolor(actual_colors[predictions$actual_up+1L], alpha.f=0.55)
+model_labels <- c(l1="L1 logistic",l2="L2 logistic",xgb="Tuned XGBoost")
+prob_range <- range(0.5, predictions[c("l1_prob_up","l2_prob_up","xgb_prob_up")])
+old_par <- par(mfrow=c(3,1), mar=c(3,4,2,1))
+for (id in names(model_labels)) {
+  plot(dates, predictions[[paste0(id,"_prob_up")]], col=point_colors, pch=16, cex=0.55,
+       ylim=prob_range, xaxt="n", xlab="", ylab="P(up)", main=model_labels[[id]])
+  axis(1, at=years, labels=format(years,"%Y"))
+  abline(h=0.5, lty=2, col="#444444")
+  if (id=="l1") legend("bottomleft", c("Actual down/flat","Actual up","Up threshold"),
+                      col=c(actual_colors,"#444444"), pch=c(16,16,NA), lty=c(NA,NA,2),
+                      bty="n", cex=0.8, horiz=TRUE)
+}
+par(old_par)
+```
+
+Each point represents one test date. Its height gives the predicted up probability and its color gives the realized direction. L2 assigns most test dates a probability below the threshold and makes far more down/flat calls. L1 and tuned XGBoost stay above the threshold across the test period.
+
+# Conclusion {#conclusions}
+
+The full and screened global specifications trail Gold History in test accuracy. They exceed Gold + Macro in test accuracy and have higher LogLoss. Screening removes repeated equity information and modestly improves LogLoss relative to the full model. The classification results still favor the simpler Gold History or training-prior baseline when judged by overall accuracy.
+
+## Why might predictive performance be weak?
+
+**Pandemic-related changes in market behavior.** The COVID-19 shock changed growth and inflation expectations, policy responses, and investors' demand for safe assets or immediate liquidity. These changes could shift the relationship between gold and equities, so a relationship estimated in one period may transfer poorly to the next. Akhtaruzzaman et al. (2021) found that gold's safe-haven behavior differed between two early phases of the crisis. This project has no measure of gold's fundamental value, so the proposed mechanism is a change in how markets price risk. [Akhtaruzzaman et al. (2021), *Economic Modelling*](https://doi.org/10.1016/j.econmod.2021.105588).
+
+**Limited coverage within a single market regime.** The chronological split places training in 2010–2017, validation in 2018–2021, and testing in 2022–2025. The validation set combines pre-pandemic years and the initial pandemic years, while testing covers the later period. The available data and the need for three useful, ordered samples limited the feasibility of keeping all three sets within one comparable pandemic phase. The observed score differences can therefore reflect both differences between models and changes in the environment between splits.
+
+**Missing measures of the opportunity cost of holding gold.** The two yield inputs are nominal Treasury yields. Changes in inflation expectations can alter real yields even when nominal yields move little. Real yields can matter for gold because holding gold does not pay interest. When real rates or inflation expectations move unexpectedly, past returns and the available macro levels may convey little about that change. Chicago Fed research finds a relationship between real rates and gold prices, including in daily data. Whether real-rate measures would improve this project's next-observation predictions remains an open question. [Barsky et al. (2021), *Chicago Fed Letter*](https://www.chicagofed.org/publications/chicago-fed-letter/2021/464).
+
+# Reproducing the report
+
+This repository contains the R Markdown and HTML reports, the Python model code, generated tables, raw market data and the three processed modelling datasets. The analysis uses the included files and requires no API key.
+
+Run the following commands from the project root.
+
+```{r render-command, eval=FALSE}
+# Install once if these R packages are missing.
+install.packages(c("rmarkdown", "knitr"))
+# This script also finds Pandoc bundled with RStudio on macOS.
+source("R/render_report.R")
+```
+
+Alternatively, use `Rscript --vanilla R/render_report.R`. Python dependencies are listed in `R/requirements-report.txt`; install them with `python3.12 -m pip install -r R/requirements-report.txt`. Set `REPORT_PYTHON` if a different interpreter should be used. On macOS, XGBoost also needs an OpenMP runtime; the project machine already has it configured.
+
+The R Markdown calls `report_models.py` and recomputes all model results at every knit. The source files remain unchanged. Code blocks include comments and can be opened with the **Code** buttons. Generated numerical tables and run metadata are in `R/report_outputs/`.
+
+Sources and model documentation are available from [FRED data](https://fred.stlouisfed.org/), [Gold API](https://gold-api.com/), [scikit-learn logistic regression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html) and [XGBoost classification](https://xgboost.readthedocs.io/en/stable/python/sklearn_estimator.html).
+
+```{r session-information}
+# Record R package versions for reproducibility.
+sessionInfo()
+```

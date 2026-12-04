@@ -1,0 +1,37 @@
+{
+  "source": "International Monetary Fund (IMF), via DBnomics",
+  "series_id": "IMF/PCPS/M.W00.PGOLD.USD",
+  "series_name": "Monthly – All Countries, excluding the IO – Primary Commodity Prices, Gold  – US Dollars",
+  "api_url": "https://api.db.nomics.world/v22/series/IMF/PCPS/M.W00.PGOLD.USD?observations=1",
+  "original_source": "https://data.imf.org/en/Datasets/PCPS",
+  "mirror_page": "https://db.nomics.world/IMF/PCPS/M.W00.PGOLD.USD",
+  "unit": "USD per troy ounce",
+  "frequency": "monthly average",
+  "period_semantics": "Observation month; NOT release date or trading date",
+  "retrieved_at_utc": "2026-11-23T03:18:45Z",
+  "provider_updated_at": "2025-07-15",
+  "mirror_indexed_at": "2025-07-16T02:22:45.243Z",
+  "coverage_start": "1990-01",
+  "coverage_end": "2025-06",
+  "rows": 426,
+  "missing_values": 0,
+  "missing_months": [],
+  "latest_period_age_days": 540,
+  "stale_over_120_days": true,
+  "raw_json_md5": "5d51946e419977656f1fa397c1fb3b5c",
+  "csv_md5": "326740d8ed242c23c20fe896575b53ba",
+  "r_version": "R version 4.5.2 (2025-10-31)",
+  "dependencies": [
+    {
+      "package": "curl",
+      "version": "8.0.0"
+    },
+    {
+      "package": "jsonlite",
+      "version": "2.0.0"
+    }
+  ],
+  "elapsed_seconds": 1.20935797691345,
+  "paid_api_cost": 0,
+  "caveats": ["Mirror may lag the original provider; check coverage_end.", "Not daily spot closes, GLD prices, or gold futures prices.", "No forward fill, interpolation, or return calculation.", "Historical data may be revised; each download is a new snapshot.", "Original provider terms apply: https://www.imf.org/external/terms.htm"]
+}

@@ -1,0 +1,157 @@
+{
+  "requested_start": "2010-01-01",
+  "requested_end": "2025-12-31",
+  "preservation": "Only prepend 2010–2019; existing CSV header and body remain byte-for-byte intact. JSON field names and nesting preserved.",
+  "archive": "data/archive/history_extension_20261124T093013Z_0ccc272a6d8c4708adfef5375fca16ec",
+  "series": {
+    "sp500": {
+      "status": "extended",
+      "added_rows": 2516,
+      "old_rows": 1566,
+      "new_rows": 4082,
+      "old_csv_sha256": "f9f21af7cf69a515040c705f666657ccaeca7ae6d0d3cce3bcc0b920ad4f1d8c",
+      "new_csv_sha256": "de971611a9f2a57c13254a26225eac8c197482cfd4173cf478387d88ff8b1107",
+      "source": {
+        "url": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC",
+        "parameters": {
+          "period1": 1262322000,
+          "period2": 1577854800,
+          "interval": "1d",
+          "events": "history"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/2f873a7ed64722c9151158e48b14b37254860ba8b6044e6f28b0bd06a66f9c51.response",
+        "load_method": "cached_response",
+        "sha256": "4d90cdcf4a96dced5e47fa4b0490e329a8189e43d9b02b401b6a40dcb152ad2e",
+        "provider": "Yahoo Finance",
+        "symbol": "^GSPC",
+        "timezone": "America/New_York",
+        "fred_overlap_validation": {
+          "observations": 779,
+          "maximum_absolute_difference": "1.050048828125",
+          "mismatches": [
+            {
+              "day": "2018-11-29",
+              "FRED": "2737.76",
+              "Yahoo": "2737.800048828125"
+            },
+            {
+              "day": "2019-08-12",
+              "FRED": "2883.75",
+              "Yahoo": "2882.699951171875"
+            }
+          ],
+          "acceptance_rule": "At least 99% within 0.011 points and every relative difference <=0.1%; use FRED wherever available.",
+          "fred_source": {
+            "url": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+            "parameters": {
+              "id": "VIXCLS,NASDAQ100,DGS2,DGS10,SP500",
+              "cosd": "2010-01-01",
+              "coed": "2019-12-31"
+            },
+            "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/4667cd4b17b0128b290ac1db01402cce5a9577d9253c94ec210f1dc4529feb47.response",
+            "load_method": "cached_response",
+            "sha256": "f54c84ba4e0c09bd007e28632881e77ce87bc474d7a11b30f8448b46075fe72b"
+          }
+        },
+        "fred_preferred_observations": 779
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true,
+      "added_first_date": "2010-01-04",
+      "added_weekend_rows": []
+    },
+    "csi300": {
+      "status": "extended",
+      "added_rows": 2431,
+      "old_rows": 1561,
+      "new_rows": 3992,
+      "old_csv_sha256": "cbff256740321aed3075ac3b34bdf224dc4aac2b04395252e6ded92b85114404",
+      "new_csv_sha256": "2b4d8d04cf4558648284253fd3b88484d45dc99f991cb3182ea816594270eb23",
+      "source": {
+        "provider": "Tencent Finance",
+        "symbol": "sh000300",
+        "timezone": "Asia/Shanghai",
+        "price_field": "day[2], unadjusted index close",
+        "pages": [
+          {
+            "url": "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get",
+            "parameters": {
+              "param": "sh000300,day,2010-01-01,2011-12-31,640,"
+            },
+            "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/6f636a311d2329906c1f28e6fc5ae8a85d83ca36b8935bf5d441bf876378f52a.response",
+            "load_method": "http_request",
+            "retrieved_at_utc": "2026-11-24T09:30:33.903900+00:00",
+            "sha256": "c80847cf1d4b1d3f915642cdc39dc07e2feb7b7cd760dc1b704eae82d39ceb9b",
+            "http_status": 200
+          },
+          {
+            "url": "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get",
+            "parameters": {
+              "param": "sh000300,day,2012-01-01,2013-12-31,640,"
+            },
+            "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/bf2bac04a5b4659e090e24f988494d94607cab1c5894ef6b6d3ca3d29f983ca0.response",
+            "load_method": "http_request",
+            "retrieved_at_utc": "2026-11-24T09:30:34.340605+00:00",
+            "sha256": "a96e0392ccca517b5547365edaf239247aee70d1f1ed48d5567fc354a470cc09",
+            "http_status": 200
+          },
+          {
+            "url": "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get",
+            "parameters": {
+              "param": "sh000300,day,2014-01-01,2015-12-31,640,"
+            },
+            "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/7c43541b80ba5b4779e7ad7d0baa13412c7cb00dd0e7cfacdf0a17c33ba981af.response",
+            "load_method": "http_request",
+            "retrieved_at_utc": "2026-11-24T09:30:34.781643+00:00",
+            "sha256": "3006374a496d2312c6599cae274df7f066349591c9f47f2339fa784645f486a1",
+            "http_status": 200
+          },
+          {
+            "url": "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get",
+            "parameters": {
+              "param": "sh000300,day,2016-01-01,2017-12-31,640,"
+            },
+            "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/b5f5b0c70c6ad6a1b50e5278ed7a7e8cdd3b0abf6ef1ae0f1320f2eb572f4207.response",
+            "load_method": "http_request",
+            "retrieved_at_utc": "2026-11-24T09:30:35.228411+00:00",
+            "sha256": "807855838621c3f58055e0131223b7c173d5a50d69e319df6f96348a99fece16",
+            "http_status": 200
+          },
+          {
+            "url": "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get",
+            "parameters": {
+              "param": "sh000300,day,2018-01-01,2019-12-31,640,"
+            },
+            "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/89df9ee56234938570cf4d012c303263fbcd35d36cab8b4cd0e324b288129648.response",
+            "load_method": "http_request",
+            "retrieved_at_utc": "2026-11-24T09:30:35.669167+00:00",
+            "sha256": "0c46b4207276fa90fbbc82647db7833a058bae4dcdd92c7c389d87b6b0b47bd1",
+            "http_status": 200
+          },
+          {
+            "url": "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get",
+            "parameters": {
+              "param": "sh000300,day,2019-01-01,2020-12-31,640,"
+            },
+            "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/c9a0eeb6ae0813e3efcc46fc1d524c80c9845ba29faf0b1742193d8c53239ee9.response",
+            "load_method": "http_request",
+            "retrieved_at_utc": "2026-11-24T09:30:36.089239+00:00",
+            "sha256": "0ce26b54fd3165ee7e92b85745dd5b5715cce3fda903ecd85da0d9f0896e299e",
+            "http_status": 200
+          }
+        ],
+        "eastmoney_connection_failure": "HTTPSConnectionPool(host='push2his.eastmoney.com', port=443): Read timed out. (read timeout=15)",
+        "overlap_validation": {
+          "observations": 243,
+          "maximum_absolute_difference": "0.01"
+        }
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true,
+      "added_first_date": "2010-01-04",
+      "added_weekend_rows": []
+    }
+  },
+  "paid_api_cost": 0,
+  "elapsed_seconds": 22.566118
+}

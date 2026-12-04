@@ -1,0 +1,2 @@
+# Keep source data bytes compatible with the SHA-256 in the accompanying metadata.
+/data/raw/*_raw.csv -text

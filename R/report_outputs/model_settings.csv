@@ -1,0 +1,11 @@
+id,model,features,setting
+prior,Training-prior baseline,0,Training up-frequency; fixed threshold 0.5
+gold,Gold History,4,Unpenalized logistic regression
+macro,Gold + Macro,8,Unpenalized logistic regression
+global_lag1,Global Logistic (lag 1),14,Unpenalized logistic regression
+global_full,Global Logistic (full),38,Unpenalized logistic regression
+global,Global Logistic (screened),34,Unpenalized logistic regression
+l1,L1 global logistic,34,C=0.001; selected by validation LogLoss
+l2,L2 global logistic,34,C=0.001; selected by validation LogLoss
+xgb_original,Untuned global XGBoost,34,"Depth 2, learning rate 0.03, child weight 1, 18 rounds"
+xgb,Tuned global XGBoost,34,"Depth 1, learning rate 0.05, child weight 10, 16 rounds"

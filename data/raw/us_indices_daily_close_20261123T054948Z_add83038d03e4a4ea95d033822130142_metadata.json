@@ -1,0 +1,58 @@
+{
+  "provider": "FRED, Federal Reserve Bank of St. Louis",
+  "endpoint": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+  "parameters": {
+    "id": "VIXCLS,NASDAQ100,SP500",
+    "cosd": "2020-01-01",
+    "coed": "2025-12-31"
+  },
+  "requested_start": "2020-01-01",
+  "requested_end": "2025-12-31",
+  "retrieved_at_utc": "2026-11-23T05:49:48.697562+00:00",
+  "frequency": "Daily, Close",
+  "unit": "Index points; VIX is volatility index points, not a dollar price",
+  "date_convention": "US market observation date; not a UTC publication timestamp",
+  "price_convention": "Closing index levels, not ETF prices or total-return indices",
+  "processing": "Select requested dates only; preserve missing markers and original numeric strings",
+  "raw_response_file": "us_indices_daily_close_20261123T054948Z_add83038d03e4a4ea95d033822130142_response.csv",
+  "limitations": [
+    "SP500 on FRED provides a rolling 10-year daily history; check actual coverage.",
+    "Missing observations remain empty or '.'; no forward fill or artificial zero returns.",
+    "Exact VIX close/publication times need separate verification before cross-market alignment.",
+    "US closing values are not synchronous with the gold API UTC daily average.",
+    "Original index provider copyright/reuse terms apply; see each FRED series page."
+  ],
+  "validation_status": "passed",
+  "rows": 1566,
+  "series": {
+    "VIXCLS": {
+      "name": "CBOE Volatility Index: VIX",
+      "source_page": "https://fred.stlouisfed.org/series/VIXCLS",
+      "valid_observations": 1535,
+      "missing_observations": 31,
+      "first_valid_date": "2020-01-02",
+      "last_valid_date": "2025-12-31",
+      "coverage_warning": false
+    },
+    "NASDAQ100": {
+      "name": "Nasdaq-100",
+      "source_page": "https://fred.stlouisfed.org/series/NASDAQ100",
+      "valid_observations": 1508,
+      "missing_observations": 58,
+      "first_valid_date": "2020-01-02",
+      "last_valid_date": "2025-12-31",
+      "coverage_warning": false
+    },
+    "SP500": {
+      "name": "S&P 500 price index",
+      "source_page": "https://fred.stlouisfed.org/series/SP500",
+      "valid_observations": 1508,
+      "missing_observations": 58,
+      "first_valid_date": "2020-01-02",
+      "last_valid_date": "2025-12-31",
+      "coverage_warning": false
+    }
+  },
+  "elapsed_seconds": 4.47206,
+  "paid_api_cost": 0
+}

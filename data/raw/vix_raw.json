@@ -1,0 +1,39 @@
+{
+  "dataset": "vix",
+  "data_file": "vix_raw.csv",
+  "description_zh": "原始日期及数值列拆分保存；所有行和缺失标记保持原样。JSON 为字段与来源说明。 历史扩展至2010–2025；原有记录不变；2010–2019补充来源、原始响应及验证见 reports/history_extension_20261124T092756Z_32782c881ecf478ea803de3229b41d93.json。source_details 保留初次下载信息。",
+  "columns": {
+    "observation_date": "源数据观测日期，格式未改写；不代表可获得数据的发布时间",
+    "VIXCLS": "VIXCLS"
+  },
+  "rows": 4174,
+  "valid_observations": 4051,
+  "missing_observations": 123,
+  "first_valid_date": "2010-01-04",
+  "last_valid_date": "2025-12-31",
+  "frequency": "Daily, Close",
+  "unit": "Index points; VIX is volatility index points, not a dollar price",
+  "provider": "FRED, Federal Reserve Bank of St. Louis",
+  "source_details": {
+    "name": "CBOE Volatility Index: VIX",
+    "source_page": "https://fred.stlouisfed.org/series/VIXCLS",
+    "valid_observations": 1535,
+    "missing_observations": 31,
+    "first_valid_date": "2020-01-02",
+    "last_valid_date": "2025-12-31",
+    "coverage_warning": false
+  },
+  "limitations": [
+    "SP500 on FRED provides a rolling 10-year daily history; check actual coverage.",
+    "Missing observations remain empty or '.'; no forward fill or artificial zero returns.",
+    "Exact VIX close/publication times need separate verification before cross-market alignment.",
+    "US closing values are not synchronous with the gold API UTC daily average.",
+    "Original index provider copyright/reuse terms apply; see each FRED series page."
+  ],
+  "source_retrieved_at_utc": "2026-11-23T05:51:49.121086+00:00",
+  "organized_at_utc": "2026-11-24T07:26:21.517342+00:00",
+  "archived_source_csv": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/us_indices_daily_close_20261123T055149Z_28701132ab634875a8edd810dcb99abe.csv",
+  "archived_source_metadata": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/us_indices_daily_close_20261123T055149Z_28701132ab634875a8edd810dcb99abe_metadata.json",
+  "source_csv_sha256": "08dd2d1c7b613b187359dc31cb91c5d739ab5c565cded0403eb886ce529ab8aa",
+  "csv_sha256": "ac7ba49f4a7b498da1d95b7f36cf98502c7a62dca06a81b50d111e84a296db3b"
+}

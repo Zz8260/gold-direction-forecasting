@@ -1,0 +1,21 @@
+split,id,model,TN,FP,FN,TP
+valid,prior,Training-prior baseline,0,373,0,476
+valid,gold,Gold History,10,363,10,466
+valid,macro,Gold + Macro,87,286,130,346
+valid,global_lag1,Global Logistic (lag 1),109,264,142,334
+valid,global_full,Global Logistic (full),228,145,308,168
+valid,global,Global Logistic (screened),247,126,316,160
+valid,l1,L1 global logistic,0,373,0,476
+valid,l2,L2 global logistic,210,163,270,206
+valid,xgb_original,Untuned global XGBoost,6,367,3,473
+valid,xgb,Tuned global XGBoost,0,373,0,476
+test,prior,Training-prior baseline,0,373,0,469
+test,gold,Gold History,12,361,24,445
+test,macro,Gold + Macro,247,126,353,116
+test,global_lag1,Global Logistic (lag 1),207,166,284,185
+test,global_full,Global Logistic (full),307,66,395,74
+test,global,Global Logistic (screened),315,58,405,64
+test,l1,L1 global logistic,0,373,0,469
+test,l2,L2 global logistic,329,44,401,68
+test,xgb_original,Untuned global XGBoost,3,370,9,460
+test,xgb,Tuned global XGBoost,0,373,0,469

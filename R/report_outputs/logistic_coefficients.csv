@@ -1,0 +1,174 @@
+model,term,coefficient
+Gold History,const,0.2600501681176961
+Gold History,lag_1_gold,-9.192718974317886
+Gold History,lag_2_gold,-2.952347687154277
+Gold History,lag_3_gold,-0.9039444626423532
+Gold History,lag_5_gold,-15.780025915406872
+Gold + Macro,const,0.01307277273228361
+Gold + Macro,lag_1_gold,-9.010843349014182
+Gold + Macro,lag_2_gold,-2.9933125943769694
+Gold + Macro,lag_3_gold,-1.081734157718241
+Gold + Macro,lag_5_gold,-15.974437057854658
+Gold + Macro,DGS10,0.3365199914216465
+Gold + Macro,DGS2,-0.43186308844984095
+Gold + Macro,DXY,-1.145802239915244
+Gold + Macro,VIX,-0.12471068661378644
+Global Logistic (lag 1),const,0.015175198112027104
+Global Logistic (lag 1),lag_1_gold,-8.528578679241486
+Global Logistic (lag 1),lag_2_gold,-2.1630707975744903
+Global Logistic (lag 1),lag_3_gold,-1.044050731033374
+Global Logistic (lag 1),lag_5_gold,-16.17193559665076
+Global Logistic (lag 1),DGS10,0.30460175791025673
+Global Logistic (lag 1),DGS2,-0.3433324218141021
+Global Logistic (lag 1),DXY,-1.1573170838312479
+Global Logistic (lag 1),VIX,-0.11650190441605587
+Global Logistic (lag 1),lag_1_sp500,14.86915372925605
+Global Logistic (lag 1),lag_1_stoxx600,-3.2895960170976757
+Global Logistic (lag 1),lag_1_nikkei,0.5034701514970306
+Global Logistic (lag 1),lag_1_csi,1.0697416894164384
+Global Logistic (lag 1),lag_1_hsi,-8.60069724282978
+Global Logistic (lag 1),lag_1_nasdaq,-5.739630409800279
+Global Logistic (full),const,0.022367048714272635
+Global Logistic (full),lag_1_gold,-9.983741107796712
+Global Logistic (full),lag_2_gold,-2.9934021242400566
+Global Logistic (full),lag_3_gold,-0.4080043152252014
+Global Logistic (full),lag_5_gold,-17.175494084227232
+Global Logistic (full),DGS10,0.23864536514419768
+Global Logistic (full),DGS2,0.22849830574958757
+Global Logistic (full),DXY,-1.1785311608890858
+Global Logistic (full),VIX,0.013923157445768065
+Global Logistic (full),lag_1_sp500,18.797330280023925
+Global Logistic (full),lag_1_stoxx600,-5.296080218893281
+Global Logistic (full),lag_1_nikkei,-1.3840163650992825
+Global Logistic (full),lag_1_csi,2.21626208142965
+Global Logistic (full),lag_1_hsi,-10.19162283746882
+Global Logistic (full),lag_1_nasdaq,-6.315959591204115
+Global Logistic (full),lag_2_sp500,20.5207631773542
+Global Logistic (full),lag_2_stoxx600,0.16205237148363055
+Global Logistic (full),lag_2_nikkei,1.0551599615582061
+Global Logistic (full),lag_2_csi,1.2678951398854708
+Global Logistic (full),lag_2_hsi,0.8878036816767372
+Global Logistic (full),lag_2_nasdaq,-12.376306579655406
+Global Logistic (full),lag_3_sp500,-22.696217343667435
+Global Logistic (full),lag_3_stoxx600,6.050383688978633
+Global Logistic (full),lag_3_nikkei,3.236607221741402
+Global Logistic (full),lag_3_csi,4.590549041546984
+Global Logistic (full),lag_3_hsi,-6.404700377795972
+Global Logistic (full),lag_3_nasdaq,20.255747542976295
+Global Logistic (full),lag_5_sp500,-4.22623343399541
+Global Logistic (full),lag_5_stoxx600,-1.9570992851793105
+Global Logistic (full),lag_5_nikkei,-2.5585921986488978
+Global Logistic (full),lag_5_csi,-0.3622180960001564
+Global Logistic (full),lag_5_hsi,-0.17264627098228058
+Global Logistic (full),lag_5_nasdaq,11.907766747493483
+Global Logistic (full),sp500_past_volatility,-0.013724627302164998
+Global Logistic (full),stoxx600_past_volatility,0.08201387546629972
+Global Logistic (full),nikkei_past_volatility,0.0003354698055802983
+Global Logistic (full),csi_past_volatility,-0.002196997554236501
+Global Logistic (full),hsi_past_volatility,0.00010713905485253678
+Global Logistic (full),nasdaq_past_volatility,-0.0021862674457672378
+Global Logistic (screened),const,0.042463636395539836
+Global Logistic (screened),lag_1_gold,-9.566961659958054
+Global Logistic (screened),lag_2_gold,-3.0287751555152336
+Global Logistic (screened),lag_3_gold,-0.7599717259941484
+Global Logistic (screened),lag_5_gold,-17.0552195286839
+Global Logistic (screened),DGS10,0.28610809339732496
+Global Logistic (screened),DGS2,0.0934785329505326
+Global Logistic (screened),DXY,-1.119206731483207
+Global Logistic (screened),VIX,0.022875483158437515
+Global Logistic (screened),lag_1_sp500,11.720035285325027
+Global Logistic (screened),lag_1_stoxx600,-4.957491335929149
+Global Logistic (screened),lag_1_nikkei,-1.2041997577627646
+Global Logistic (screened),lag_1_csi,2.1031367744523353
+Global Logistic (screened),lag_1_hsi,-10.29162996112781
+Global Logistic (screened),lag_2_sp500,6.899394048497599
+Global Logistic (screened),lag_2_stoxx600,0.9185902080209888
+Global Logistic (screened),lag_2_nikkei,0.8878799208424275
+Global Logistic (screened),lag_2_csi,1.2532493186264657
+Global Logistic (screened),lag_2_hsi,0.4592774211081385
+Global Logistic (screened),lag_3_sp500,-1.5365968488876025
+Global Logistic (screened),lag_3_stoxx600,5.494478897223253
+Global Logistic (screened),lag_3_nikkei,2.9942476415473758
+Global Logistic (screened),lag_3_csi,4.514266825989751
+Global Logistic (screened),lag_3_hsi,-5.741881065329599
+Global Logistic (screened),lag_5_sp500,8.399540062503316
+Global Logistic (screened),lag_5_stoxx600,-2.1227447323236404
+Global Logistic (screened),lag_5_nikkei,-2.782738233335318
+Global Logistic (screened),lag_5_csi,-0.4649032145954014
+Global Logistic (screened),lag_5_hsi,0.6116317158082483
+Global Logistic (screened),sp500_past_volatility,-0.014872791203398445
+Global Logistic (screened),stoxx600_past_volatility,0.08217841105752739
+Global Logistic (screened),nikkei_past_volatility,0.00033110797925444335
+Global Logistic (screened),csi_past_volatility,-0.0022599498497460034
+Global Logistic (screened),hsi_past_volatility,9.782955293985847e-05
+Global Logistic (screened),nasdaq_past_volatility,-0.001830258622761082
+L1 global logistic,const,0.23386137928571915
+L1 global logistic,lag_1_gold,0.0
+L1 global logistic,lag_2_gold,0.0
+L1 global logistic,lag_3_gold,0.0
+L1 global logistic,lag_5_gold,0.0
+L1 global logistic,DGS10,0.0
+L1 global logistic,DGS2,0.0
+L1 global logistic,DXY,0.0
+L1 global logistic,VIX,0.0
+L1 global logistic,lag_1_sp500,0.0
+L1 global logistic,lag_1_stoxx600,0.0
+L1 global logistic,lag_1_nikkei,0.0
+L1 global logistic,lag_1_csi,0.0
+L1 global logistic,lag_1_hsi,0.0
+L1 global logistic,lag_2_sp500,0.0
+L1 global logistic,lag_2_stoxx600,0.0
+L1 global logistic,lag_2_nikkei,0.0
+L1 global logistic,lag_2_csi,0.0
+L1 global logistic,lag_2_hsi,0.0
+L1 global logistic,lag_3_sp500,0.0
+L1 global logistic,lag_3_stoxx600,0.0
+L1 global logistic,lag_3_nikkei,0.0
+L1 global logistic,lag_3_csi,0.0
+L1 global logistic,lag_3_hsi,0.0
+L1 global logistic,lag_5_sp500,0.0
+L1 global logistic,lag_5_stoxx600,0.0
+L1 global logistic,lag_5_nikkei,0.0
+L1 global logistic,lag_5_csi,0.0
+L1 global logistic,lag_5_hsi,0.0
+L1 global logistic,sp500_past_volatility,0.0
+L1 global logistic,stoxx600_past_volatility,0.0
+L1 global logistic,nikkei_past_volatility,3.323417075024758e-05
+L1 global logistic,csi_past_volatility,0.0
+L1 global logistic,hsi_past_volatility,2.5761271954433758e-05
+L1 global logistic,nasdaq_past_volatility,0.0
+L2 global logistic,const,0.3767343376255041
+L2 global logistic,lag_1_gold,-0.0003527506905980473
+L2 global logistic,lag_2_gold,-9.048629923467339e-05
+L2 global logistic,lag_3_gold,-4.5738152106983376e-05
+L2 global logistic,lag_5_gold,-0.000900518674277623
+L2 global logistic,DGS10,0.0009824709822468115
+L2 global logistic,DGS2,-0.0008322689577777459
+L2 global logistic,DXY,-0.002946178624624287
+L2 global logistic,VIX,0.002660361281901269
+L2 global logistic,lag_1_sp500,0.00018257299977318743
+L2 global logistic,lag_1_stoxx600,-4.069927939590376e-05
+L2 global logistic,lag_1_nikkei,-0.00017555953266725686
+L2 global logistic,lag_1_csi,-0.00014837188665999034
+L2 global logistic,lag_1_hsi,-0.0004180694441578109
+L2 global logistic,lag_2_sp500,1.8043993060694986e-05
+L2 global logistic,lag_2_stoxx600,6.402615369525375e-05
+L2 global logistic,lag_2_nikkei,0.00023870477017345963
+L2 global logistic,lag_2_csi,0.0002078069381715931
+L2 global logistic,lag_2_hsi,0.00019416761707750872
+L2 global logistic,lag_3_sp500,9.523996108281435e-05
+L2 global logistic,lag_3_stoxx600,0.0001823581248540477
+L2 global logistic,lag_3_nikkei,0.00019129122091323964
+L2 global logistic,lag_3_csi,0.0003285037072833678
+L2 global logistic,lag_3_hsi,-1.4454629775226744e-05
+L2 global logistic,lag_5_sp500,0.00015732444979223953
+L2 global logistic,lag_5_stoxx600,1.2697573160658499e-05
+L2 global logistic,lag_5_nikkei,-0.00018246197074545646
+L2 global logistic,lag_5_csi,-5.234363022756999e-05
+L2 global logistic,lag_5_hsi,-5.1983795197745305e-05
+L2 global logistic,sp500_past_volatility,0.0006670681218235136
+L2 global logistic,stoxx600_past_volatility,0.020618706576560165
+L2 global logistic,nikkei_past_volatility,0.00027975427642087735
+L2 global logistic,csi_past_volatility,-0.0026608644249884726
+L2 global logistic,hsi_past_volatility,0.00019885993612303436
+L2 global logistic,nasdaq_past_volatility,-0.005340013183440111

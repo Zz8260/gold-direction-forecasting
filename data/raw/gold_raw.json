@@ -1,0 +1,46 @@
+{
+  "dataset": "gold",
+  "data_file": "gold_raw.csv",
+  "description_zh": "原始日期及数值列拆分保存；所有行和缺失标记保持原样。JSON 为字段与来源说明。 历史扩展至2010–2025；原有记录不变；2010–2019补充来源、原始响应及验证见 reports/history_extension_20261124T093558Z_5e85cd9b8c134f069b9ae0a4a802e919.json。source_details 保留初次下载信息。",
+  "columns": {
+    "day": "源数据观测日期，格式未改写；不代表可获得数据的发布时间",
+    "avg_price": "avg_price"
+  },
+  "rows": 5064,
+  "valid_observations": 5064,
+  "missing_observations": 0,
+  "first_valid_date": "2010-01-01 00:00:00",
+  "last_valid_date": "2025-12-31 00:00:00",
+  "frequency": "daily average",
+  "unit": "USD per troy ounce",
+  "provider": "Gold API",
+  "source_details": {
+    "provider": "Gold API",
+    "api_url": "https://api.gold-api.com/history",
+    "parameters": {
+      "symbol": "XAU",
+      "startTimestamp": 1577836800,
+      "endTimestamp": 1767225600,
+      "groupBy": "day",
+      "aggregation": "avg",
+      "orderBy": "asc"
+    },
+    "unit": "USD per troy ounce",
+    "timezone": "UTC",
+    "day_parsing": "Timezone-free labels interpreted as UTC; original day preserved in CSV",
+    "definition": "Provider daily average, not daily closing price",
+    "retrieved_at_utc": "2026-11-23T05:03:45.611433+00:00",
+    "validation_status": "passed",
+    "actual_start": "2020-01-01",
+    "actual_end": "2025-12-31",
+    "rows": 1921
+  },
+  "limitations": [],
+  "source_retrieved_at_utc": "2026-11-23T05:03:45.611433+00:00",
+  "organized_at_utc": "2026-11-24T07:26:21.517342+00:00",
+  "archived_source_csv": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/gold_daily_avg.csv",
+  "archived_source_metadata": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/gold_daily_average_20261123T050345Z_65e57ac7aeb344de87327756b987db34_metadata.json",
+  "source_csv_sha256": "f251dadcd4c073ccc38dc6822b304bdf7b148a4a384f811ce383357cae65f5b9",
+  "csv_sha256": "aef36b5b301b84dfdd3ad9601882a0e2b417da12f168f4abab6f0c2c2356f71c",
+  "archived_api_response": "../archive/raw_before_standardization_20261124T072621Z_310a9c12d35c4cf8a77c330e745350b9/gold_daily_avg.json"
+}

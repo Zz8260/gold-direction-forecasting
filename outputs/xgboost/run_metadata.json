@@ -1,0 +1,248 @@
+{
+  "executed_at_utc": "2026-11-25T14:26:42.624381+00:00",
+  "versions": {
+    "python": "3.12.0",
+    "xgboost": "3.4.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1"
+  },
+  "parameters": {
+    "objective": "reg:squarederror",
+    "eval_metric": "rmse",
+    "n_estimators": 1000,
+    "learning_rate": 0.03,
+    "min_child_weight": 1,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "reg_alpha": 0.0,
+    "reg_lambda": 0.0,
+    "gamma": 0.0,
+    "base_score": 0.0014270172806145481,
+    "tree_method": "hist",
+    "n_jobs": 1,
+    "random_state": 42,
+    "early_stopping_rounds": 50,
+    "importance_type": "gain",
+    "max_depth": 2
+  },
+  "features": [
+    "lag_1_gold",
+    "lag_2_gold",
+    "lag_3_gold",
+    "lag_5_gold"
+  ],
+  "selected_candidate_id": "gold_only__depth_2",
+  "selected_feature_group": "gold_only",
+  "selection_plan": {
+    "feature_groups": {
+      "gold_only": [
+        "lag_1_gold",
+        "lag_2_gold",
+        "lag_3_gold",
+        "lag_5_gold"
+      ],
+      "gold_macro": [
+        "lag_1_gold",
+        "lag_2_gold",
+        "lag_3_gold",
+        "lag_5_gold",
+        "DGS10",
+        "DGS2",
+        "DXY",
+        "VIX"
+      ],
+      "global": [
+        "lag_1_gold",
+        "lag_2_gold",
+        "lag_3_gold",
+        "lag_5_gold",
+        "lag_1_hsi",
+        "lag_2_hsi",
+        "lag_3_hsi",
+        "lag_5_hsi",
+        "lag_1_csi",
+        "lag_2_csi",
+        "lag_3_csi",
+        "lag_5_csi",
+        "lag_1_nikkei",
+        "lag_2_nikkei",
+        "lag_3_nikkei",
+        "lag_5_nikkei",
+        "lag_1_nasdaq",
+        "lag_2_nasdaq",
+        "lag_3_nasdaq",
+        "lag_5_nasdaq",
+        "lag_1_sp500",
+        "lag_2_sp500",
+        "lag_3_sp500",
+        "lag_5_sp500",
+        "lag_1_stoxx600",
+        "lag_2_stoxx600",
+        "lag_3_stoxx600",
+        "lag_5_stoxx600",
+        "DGS10",
+        "DGS2",
+        "DXY",
+        "VIX"
+      ]
+    },
+    "common_parameters": {
+      "objective": "reg:squarederror",
+      "eval_metric": "rmse",
+      "n_estimators": 1000,
+      "learning_rate": 0.03,
+      "min_child_weight": 1,
+      "subsample": 1.0,
+      "colsample_bytree": 1.0,
+      "reg_alpha": 0.0,
+      "reg_lambda": 0.0,
+      "gamma": 0.0,
+      "base_score": 0.0014270172806145481,
+      "tree_method": "hist",
+      "n_jobs": 1,
+      "random_state": 42,
+      "early_stopping_rounds": 50,
+      "importance_type": "gain"
+    },
+    "candidates": [
+      {
+        "candidate_id": "gold_only__depth_1",
+        "feature_group": "gold_only",
+        "max_depth": 1
+      },
+      {
+        "candidate_id": "gold_only__depth_2",
+        "feature_group": "gold_only",
+        "max_depth": 2
+      },
+      {
+        "candidate_id": "gold_macro__depth_1",
+        "feature_group": "gold_macro",
+        "max_depth": 1
+      },
+      {
+        "candidate_id": "gold_macro__depth_2",
+        "feature_group": "gold_macro",
+        "max_depth": 2
+      },
+      {
+        "candidate_id": "global__depth_1",
+        "feature_group": "global",
+        "max_depth": 1
+      },
+      {
+        "candidate_id": "global__depth_2",
+        "feature_group": "global",
+        "max_depth": 2
+      }
+    ],
+    "criterion": "Minimum validation RMSE; exact ties favor fewer features, shallower trees, fewer rounds.",
+    "test_used_for_selection": false
+  },
+  "validation_selection_results": [
+    {
+      "candidate_id": "gold_only__depth_2",
+      "feature_group": "gold_only",
+      "max_depth": 2,
+      "n_features": 4,
+      "best_rounds": 240,
+      "validation_RMSE": 0.006914928518292978,
+      "validation_skill_vs_train_mean": 0.048883861420869756,
+      "training_seconds": 0.04924370802473277
+    },
+    {
+      "candidate_id": "global__depth_1",
+      "feature_group": "global",
+      "max_depth": 1,
+      "n_features": 32,
+      "best_rounds": 180,
+      "validation_RMSE": 0.0069316366150260255,
+      "validation_skill_vs_train_mean": 0.044282067196322106,
+      "training_seconds": 0.12749274994712323
+    },
+    {
+      "candidate_id": "gold_macro__depth_1",
+      "feature_group": "gold_macro",
+      "max_depth": 1,
+      "n_features": 8,
+      "best_rounds": 131,
+      "validation_RMSE": 0.0069447733941662175,
+      "validation_skill_vs_train_mean": 0.04065609739468079,
+      "training_seconds": 0.03570620797108859
+    },
+    {
+      "candidate_id": "gold_only__depth_1",
+      "feature_group": "gold_only",
+      "max_depth": 1,
+      "n_features": 4,
+      "best_rounds": 75,
+      "validation_RMSE": 0.006950190265824569,
+      "validation_skill_vs_train_mean": 0.03915895150583404,
+      "training_seconds": 0.03690787497907877
+    },
+    {
+      "candidate_id": "gold_macro__depth_2",
+      "feature_group": "gold_macro",
+      "max_depth": 2,
+      "n_features": 8,
+      "best_rounds": 75,
+      "validation_RMSE": 0.006958968299769314,
+      "validation_skill_vs_train_mean": 0.03673034991661017,
+      "training_seconds": 0.03090666700154543
+    },
+    {
+      "candidate_id": "global__depth_2",
+      "feature_group": "global",
+      "max_depth": 2,
+      "n_features": 32,
+      "best_rounds": 33,
+      "validation_RMSE": 0.006985842106134571,
+      "validation_skill_vs_train_mean": 0.029276168497572197,
+      "training_seconds": 0.055457625072449446
+    }
+  ],
+  "previous_run_archive": "outputs/xgboost/archive/20261125T142614_916573Z",
+  "target": "target_return",
+  "best_rounds": 240,
+  "best_validation_RMSE": 0.00691492851563332,
+  "training_seconds": 0.33600041596218944,
+  "external_api_cost": 0,
+  "coverage": [
+    {
+      "split": "train",
+      "rows": 1701,
+      "first_day": "2010-01-12",
+      "last_day": "2017-12-29"
+    },
+    {
+      "split": "valid",
+      "rows": 425,
+      "first_day": "2018-01-04",
+      "last_day": "2019-12-30"
+    },
+    {
+      "split": "test",
+      "rows": 630,
+      "first_day": "2023-01-04",
+      "last_day": "2025-12-30"
+    }
+  ],
+  "source_files": {
+    "train": {
+      "path": "data/processed/training_set/combined_returns.csv",
+      "sha256": "57d457eae88f5b06c511de6b8bc52ba979682d1c3a871ef0e586f3f7e2cf73fb"
+    },
+    "valid": {
+      "path": "data/processed/validating_set/combined_returns.csv",
+      "sha256": "6e9c06e41cfb66aab08e16dbe4752c2464cac792135a60deeedaf204424fa01a"
+    },
+    "test": {
+      "path": "data/processed/testing_set/combined_returns.csv",
+      "sha256": "9b231f67123fa3ccf1bc3568d708b6685f6999eb60ffe5515fadd1f02764aa2e"
+    }
+  },
+  "protocol": "Six predeclared candidates; train-only fitting; validation-only feature/depth/round selection; test used after selection. No L1/L2 penalties.",
+  "test_status": "Previously inspected test period; current result is an exploratory re-evaluation, not a fresh independent holdout.",
+  "runtime_note": "On this Mac, the installed XGBoost dynamic library has an added RPATH to /Library/Frameworks/R.framework/Resources/lib for its existing OpenMP runtime."
+}

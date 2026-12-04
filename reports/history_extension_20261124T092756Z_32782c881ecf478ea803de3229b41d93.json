@@ -1,0 +1,98 @@
+{
+  "requested_start": "2010-01-01",
+  "requested_end": "2025-12-31",
+  "preservation": "Only prepend 2010–2019; existing CSV header and body remain byte-for-byte intact. JSON field names and nesting preserved.",
+  "archive": "data/archive/history_extension_20261124T092756Z_32782c881ecf478ea803de3229b41d93",
+  "series": {
+    "vix": {
+      "status": "extended",
+      "added_rows": 2608,
+      "old_rows": 1566,
+      "new_rows": 4174,
+      "old_csv_sha256": "59b0e285f38adce92c790c0b90c5e754b5d82eb72ff3f573ad3a67bb59c04c52",
+      "new_csv_sha256": "ac7ba49f4a7b498da1d95b7f36cf98502c7a62dca06a81b50d111e84a296db3b",
+      "source": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+        "parameters": {
+          "id": "VIXCLS,NASDAQ100,DGS2,DGS10,SP500",
+          "cosd": "2010-01-01",
+          "coed": "2019-12-31"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/4667cd4b17b0128b290ac1db01402cce5a9577d9253c94ec210f1dc4529feb47.response",
+        "load_method": "cached_response",
+        "sha256": "f54c84ba4e0c09bd007e28632881e77ce87bc474d7a11b30f8448b46075fe72b"
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true
+    },
+    "nasdaq100": {
+      "status": "extended",
+      "added_rows": 2608,
+      "old_rows": 1566,
+      "new_rows": 4174,
+      "old_csv_sha256": "13cbe79c85b0eca5e12d506b4066efc3fb62a53edf0bfb1e8d3920c39e0afce0",
+      "new_csv_sha256": "124390a932dbbc3c1ce951d1b4437c86257e8649f75b0fa7334e3cbfccfe3800",
+      "source": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+        "parameters": {
+          "id": "VIXCLS,NASDAQ100,DGS2,DGS10,SP500",
+          "cosd": "2010-01-01",
+          "coed": "2019-12-31"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/4667cd4b17b0128b290ac1db01402cce5a9577d9253c94ec210f1dc4529feb47.response",
+        "load_method": "cached_response",
+        "sha256": "f54c84ba4e0c09bd007e28632881e77ce87bc474d7a11b30f8448b46075fe72b"
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true
+    },
+    "sp500": {
+      "status": "not_extended",
+      "reason": "S&P500 Yahoo/FRED 重叠期核对未通过，原文件不变。"
+    },
+    "dgs2": {
+      "status": "extended",
+      "added_rows": 2608,
+      "old_rows": 1879,
+      "new_rows": 4487,
+      "old_csv_sha256": "b69dc6ace685ec21396e8982ddc4e1f42fcd2966dba06b34514c874f911f9d3d",
+      "new_csv_sha256": "01eff36387cea12554096c998cc327f0ad52a417891bf61ede9c41f1981733b6",
+      "source": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+        "parameters": {
+          "id": "VIXCLS,NASDAQ100,DGS2,DGS10,SP500",
+          "cosd": "2010-01-01",
+          "coed": "2019-12-31"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/4667cd4b17b0128b290ac1db01402cce5a9577d9253c94ec210f1dc4529feb47.response",
+        "load_method": "cached_response",
+        "sha256": "f54c84ba4e0c09bd007e28632881e77ce87bc474d7a11b30f8448b46075fe72b"
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true
+    },
+    "dgs10": {
+      "status": "extended",
+      "added_rows": 2608,
+      "old_rows": 1879,
+      "new_rows": 4487,
+      "old_csv_sha256": "294fb79548dd2eabb540f2eb386e9d23ab76f234a0a34ed8591540a6d7f5f20f",
+      "new_csv_sha256": "254ddb62278bd718c25f03804b44ad9c450bde9808326ea79ce01a19c579dec9",
+      "source": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv",
+        "parameters": {
+          "id": "VIXCLS,NASDAQ100,DGS2,DGS10,SP500",
+          "cosd": "2010-01-01",
+          "coed": "2019-12-31"
+        },
+        "response_file": "data/archive/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772/responses/4667cd4b17b0128b290ac1db01402cce5a9577d9253c94ec210f1dc4529feb47.response",
+        "load_method": "cached_response",
+        "sha256": "f54c84ba4e0c09bd007e28632881e77ce87bc474d7a11b30f8448b46075fe72b"
+      },
+      "old_records_byte_preserved": true,
+      "json_keys_preserved": true
+    }
+  },
+  "paid_api_cost": 0,
+  "elapsed_seconds": 0.25793
+}
