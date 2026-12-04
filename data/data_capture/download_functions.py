@@ -38,16 +38,16 @@ TREASURY_SERIES = {"DGS2": "US Treasury 2-year constant maturity yield",
 
 
 def _parse_treasury_csv(content, start, end):
-    """提取 FRED 原始年化百分数，保留空值，允许零或负收益率。"""
+    """Read FRED yields in annual percent, retaining missing, zero, and negative values."""
     reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig")))
     if reader.fieldnames != ["observation_date", *TREASURY_SERIES]:
-        raise ValueError(f"国债 CSV 列不符合预期：{reader.fieldnames!r}")
+        raise ValueError(f"Unexpected Treasury CSV columns: {reader.fieldnames!r}")
     result = {code: {} for code in TREASURY_SERIES}
     previous = None
     for row in reader:
         day = date.fromisoformat(row["observation_date"])
         if previous is not None and day <= previous:
-            raise ValueError("国债数据日期重复或顺序异常。")
+            raise ValueError("Treasury observations contain duplicate or out-of-order dates.")
         previous = day
         if not start <= day <= end:
             continue
@@ -59,23 +59,23 @@ def _parse_treasury_csv(content, start, end):
             try:
                 number = Decimal(value)
             except (InvalidOperation, TypeError) as error:
-                raise ValueError(f"{day} 的 {code} 收益率无效：{value!r}") from error
+                raise ValueError(f"{day} has an invalid {code} yield: {value!r}") from error
             if not number.is_finite():
-                raise ValueError(f"{day} 的 {code} 收益率不是有限数值。")
+                raise ValueError(f"{day} has a non-finite {code} yield.")
             result[code][day.isoformat()] = value
     return result
 
 
 def download_us_macro(start_date="2020-01-01", end_date="2025-12-31", raw_dir=None):
-    """下载 DXY 日收盘值及美国 2/10 年期国债日收益率，只保存 CSV 和说明 JSON。
+    """Download daily DXY closes and 2- and 10-year US Treasury yields, saving CSV and metadata.
 
-    起止日期均包含；无需 key。收益率单位是年化百分数，例如 4.25 表示 4.25%。
-    原始 HTTP 响应只计算哈希，不额外保留响应文件；不覆盖已有文件。
+    The date bounds are inclusive. These public endpoints require no API key.
+    Yields are in annual percent. Record response hashes and use unique output paths.
     """
     start, end = date.fromisoformat(start_date), date.fromisoformat(end_date)
     if start > end or end >= datetime.now(timezone.utc).date():
-        raise ValueError("开始日期不能晚于结束日期，结束日期必须早于 UTC 今天。")
-    output_dir = Path(raw_dir) if raw_dir is not None else Path(__file__).resolve().parent / "raw"
+        raise ValueError("The start date must be on or before the end date, and the end date must precede today in UTC.")
+    output_dir = Path(raw_dir) if raw_dir is not None else Path(__file__).resolve().parents[1] / "raw"
     output_dir.mkdir(parents=True, exist_ok=True)
     started = datetime.now(timezone.utc)
     stem = f"us_macro_daily_{started:%Y%m%dT%H%M%SZ}_{uuid4().hex}"
@@ -97,14 +97,14 @@ def download_us_macro(start_date="2020-01-01", end_date="2025-12-31", raw_dir=No
         },
     }
     metadata = {
-        "description_zh": "美元指数 DXY 日收盘点位及美国2年期、10年期国债每日固定期限市场收益率。",
+        "description_zh": "Daily DXY closes and 2- and 10-year US Treasury constant-maturity market yields.",
         "requested_start": start.isoformat(), "requested_end": end.isoformat(),
         "created_at_utc": started.isoformat(), "frequency": "daily",
         "columns": {
-            "observation_date": "美国市场观测日期；不等于数据发布时间",
-            "DXY": "美元指数收盘点位，Yahoo Finance DX-Y.NYB",
-            "DGS2": "美国2年期固定期限国债市场收益率，年化百分数；4.25代表4.25%",
-            "DGS10": "美国10年期固定期限国债市场收益率，年化百分数；4.25代表4.25%",
+            "observation_date": "US market observation date.",
+            "DXY": "US Dollar Index closing level, Yahoo Finance DX-Y.NYB",
+            "DGS2": "US two-year Treasury constant-maturity market yield in annual percent",
+            "DGS10": "US ten-year Treasury constant-maturity market yield in annual percent",
         },
         "series": {
             "DXY": {**US_MACRO_DXY, "provider": "Yahoo Finance", "unit": "index points",
@@ -151,7 +151,7 @@ def download_us_macro(start_date="2020-01-01", end_date="2025-12-31", raw_dir=No
             for code in (["DXY"] if source == "DXY" else list(TREASURY_SERIES)):
                 valid = [day for day, value in data[code].items() if value is not None]
                 if not valid:
-                    raise ValueError(f"{code} 在请求区间内没有有效观测。")
+                    raise ValueError(f"{code} has no valid observations in the requested period.")
                 metadata["series"][code].update(
                     valid_observations=len(valid), first_valid_date=valid[0], last_valid_date=valid[-1],
                     coverage_warning=((date.fromisoformat(valid[0]) - start).days > 14
@@ -165,10 +165,10 @@ def download_us_macro(start_date="2020-01-01", end_date="2025-12-31", raw_dir=No
         for code, series in data.items():
             info = metadata["series"][code]
             info["missing_on_union_dates"] = sum(series.get(day) is None for day in days)
-            print(f"{code}: {info['valid_observations']} 个有效值，"
-                  f"{info['first_valid_date']} 至 {info['last_valid_date']}", flush=True)
+            print(f"{code}: {info['valid_observations']} valid observations from "
+                  f"{info['first_valid_date']} to {info['last_valid_date']}", flush=True)
             if info["coverage_warning"]:
-                print(f"注意：{code} 实际覆盖明显短于请求区间，详见元数据。", flush=True)
+                print(f"{code} covers substantially less than the requested period. See the metadata.", flush=True)
         with csv_path.open("x", encoding="utf-8", newline="") as file:
             writer = csv.DictWriter(file, fieldnames=["observation_date", "DXY", *TREASURY_SERIES])
             writer.writeheader()
@@ -180,22 +180,22 @@ def download_us_macro(start_date="2020-01-01", end_date="2025-12-31", raw_dir=No
     with metadata_path.open("x", encoding="utf-8") as file:
         json.dump(metadata, file, ensure_ascii=False, indent=2)
     if errors:
-        raise RuntimeError(f"美元/国债数据下载未完成，未生成 CSV：{errors}；详情：{metadata_path}")
+        raise RuntimeError(f"The DXY and Treasury download was incomplete. Errors: {errors}. See {metadata_path}.")
     return csv_path, metadata_path
 
 
 def _index_close(value):
-    """返回可写入 CSV 的原始点位；允许源数据空值，不填补。"""
+    """Return the original closing level for CSV export, including provider missing values."""
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
-        raise ValueError(f"指数收盘值类型异常：{value!r}")
+        raise ValueError(f"Unexpected closing level type: {value!r}")
     try:
         number = Decimal(str(value))
     except InvalidOperation as error:
-        raise ValueError(f"指数收盘值无效：{value!r}") from error
+        raise ValueError(f"Invalid closing level: {value!r}") from error
     if not number.is_finite() or number <= 0:
-        raise ValueError(f"指数收盘值必须为正且有限：{value!r}")
+        raise ValueError(f"The closing level must be positive and finite: {value!r}")
     return value
 
 
@@ -203,24 +203,24 @@ def _parse_yahoo_index(content, spec, start, end):
     payload = json.loads(content, parse_float=Decimal)
     chart = payload.get("chart", {})
     if chart.get("error") or not chart.get("result"):
-        raise ValueError(f"Yahoo 未返回有效序列：{chart.get('error')}")
+        raise ValueError(f"Yahoo returned no valid series: {chart.get('error')}")
     result = chart["result"][0]
     meta = result.get("meta", {})
     if (meta.get("symbol") != spec["symbol"] or meta.get("instrumentType") != "INDEX"
             or meta.get("currency") != spec["currency"]
             or meta.get("exchangeTimezoneName") != spec["timezone"]):
-        raise ValueError("Yahoo 返回的指数代码、资产类型、币种或时区不符合预期。")
+        raise ValueError("Yahoo returned an unexpected ticker, asset type, currency, or time zone.")
     timestamps = result.get("timestamp", [])
     quotes = result.get("indicators", {}).get("quote", [])
     if not timestamps or not quotes or len(timestamps) != len(quotes[0].get("close", [])):
-        raise ValueError("Yahoo 历史时间戳/收盘值为空或长度不一致。")
+        raise ValueError("Yahoo timestamps and closing levels are missing or have different lengths.")
     rows = {}
     previous = None
     for timestamp, close in zip(timestamps, quotes[0]["close"]):
-        # Yahoo 的日线时间戳不是最终收盘价发布时刻；这里只用它确定本地交易日。
+        # Use the Yahoo daily timestamp to identify the local trading date.
         day = datetime.fromtimestamp(timestamp, ZoneInfo(spec["timezone"])).date()
         if previous is not None and day <= previous:
-            raise ValueError("Yahoo 日线存在重复日期或顺序异常。")
+            raise ValueError("Yahoo daily observations contain duplicate or out-of-order dates.")
         previous = day
         if start <= day <= end:
             rows[day.isoformat()] = _index_close(close)
@@ -231,38 +231,38 @@ def _parse_csi300_eastmoney(content, start, end):
     payload = json.loads(content)
     data = payload.get("data")
     if (payload.get("rc") != 0 or not isinstance(data, dict)
-            or data.get("code") != "000300" or data.get("name") != "沪深300"
+            or data.get("code") != "000300" or data.get("name") != "\u6caa\u6df1300"
             or data.get("market") != 1):
-        raise ValueError("东方财富没有返回上海发布代码 000300 的沪深300指数。")
+        raise ValueError("Eastmoney did not return CSI 300 with Shanghai ticker 000300.")
     rows = {}
     previous = None
     for line in data.get("klines", []):
         fields = line.split(",")
         if len(fields) < 3:
-            raise ValueError("沪深300日线字段不足。")
+            raise ValueError("The CSI 300 daily record is missing required fields.")
         day = date.fromisoformat(fields[0])
         if previous is not None and day <= previous:
-            raise ValueError("沪深300日线存在重复日期或顺序异常。")
+            raise ValueError("CSI 300 daily observations contain duplicate or out-of-order dates.")
         previous = day
         if start <= day <= end:
-            # fields2=f51,f52,f53,...：日期、开盘、收盘；fqt=0，不复权。
+            # Fields f51, f52, and f53 contain date, open, and close. fqt=0 selects unadjusted levels.
             rows[day.isoformat()] = _index_close(fields[2])
     return rows
 
 
 def download_global_indices(start_date="2020-01-01", end_date="2025-12-31", raw_dir=None,
                             csi300_response=None):
-    """下载恒生、沪深300、日经225和 STOXX Europe 600 的日收盘点位。
+    """Download daily closing levels for Hang Seng, CSI 300, Nikkei 225, and STOXX Europe 600.
 
-    起止日期均包含。保留四份原始响应、一份按各地交易日期外连接的 CSV
-    和一份元数据。不填补缺失值，不调整价格，不覆盖已有文件，无需 API key。
-    任何市场失败时保留响应和诊断，不生成被误认为完整结果的合并 CSV。
-    csi300_response 可指定已下载的东方财富原始 JSON，避免再次请求该接口。
+    The dates are inclusive. Save four raw responses, a CSV outer-joined by local trading date,
+    and a metadata file. Preserve missing observations and source levels.
+    On a market failure, retain the response and diagnostics and stop before writing the combined CSV.
+    Pass an existing Eastmoney JSON response as csi300_response to reuse it.
     """
     start, end = date.fromisoformat(start_date), date.fromisoformat(end_date)
     if start > end or end >= datetime.now(timezone.utc).date():
-        raise ValueError("开始日期不能晚于结束日期，结束日期必须早于 UTC 今天。")
-    output_dir = Path(raw_dir) if raw_dir is not None else Path(__file__).resolve().parent / "raw"
+        raise ValueError("The start date must be on or before the end date, and the end date must precede today in UTC.")
+    output_dir = Path(raw_dir) if raw_dir is not None else Path(__file__).resolve().parents[1] / "raw"
     output_dir.mkdir(parents=True, exist_ok=True)
     started = datetime.now(timezone.utc)
     stem = f"global_indices_daily_close_{started:%Y%m%dT%H%M%SZ}_{uuid4().hex}"
@@ -319,7 +319,7 @@ def download_global_indices(start_date="2020-01-01", end_date="2025-12-31", raw_
                 for attempt in range(1, 3):
                     info["request_attempts"] = attempt
                     try:
-                        # Yahoo 需常规浏览器请求头；东方财富保持已验证的 requests 默认请求头。
+                        # Use browser headers for Yahoo and the default requests headers for Eastmoney.
                         response = requests.get(
                             endpoint, params=params,
                             headers={"User-Agent": "Mozilla/5.0"} if spec["provider"] == "Yahoo Finance" else {},
@@ -328,7 +328,7 @@ def download_global_indices(start_date="2020-01-01", end_date="2025-12-31", raw_
                     except (requests.ConnectionError, requests.Timeout):
                         if attempt == 2:
                             raise
-                        print(f"{code} 连接中断，1 秒后重试一次。", flush=True)
+                        print(f"{code} connection interrupted. Retrying once in one second.", flush=True)
                         sleep(1)
                 content = response.content
                 info.update(load_method="http_request", http_status=response.status_code,
@@ -344,7 +344,7 @@ def download_global_indices(start_date="2020-01-01", end_date="2025-12-31", raw_
                     else _parse_csi300_eastmoney(content, start, end))
             valid_dates = [day for day, value in rows.items() if value is not None]
             if not valid_dates:
-                raise ValueError("请求范围内没有有效收盘值。")
+                raise ValueError("No valid closing levels in the requested date range.")
             info.update(validation_status="passed", observations=len(rows),
                         valid_observations=len(valid_dates),
                         null_close_observations=len(rows) - len(valid_dates),
@@ -354,13 +354,13 @@ def download_global_indices(start_date="2020-01-01", end_date="2025-12-31", raw_
                         coverage_warning=((date.fromisoformat(valid_dates[0]) - start).days > 14
                                           or (end - date.fromisoformat(valid_dates[-1])).days > 14))
             series_rows[code] = rows
-            print(f"{code}: {len(valid_dates)} 个收盘值，{valid_dates[0]} 至 {valid_dates[-1]}", flush=True)
+            print(f"{code}: {len(valid_dates)} closing levels from {valid_dates[0]} to {valid_dates[-1]}", flush=True)
             if info["coverage_warning"]:
-                print(f"注意：{code} 的实际覆盖明显短于请求区间，详见元数据。", flush=True)
+                print(f"{code} covers substantially less than the requested period. See the metadata.", flush=True)
         except (requests.RequestException, ValueError, TypeError, KeyError, OSError) as error:
             errors[code] = str(error)
             info.update(validation_status="failed", error=str(error))
-            print(f"{code} 下载或验证失败：{error}", flush=True)
+            print(f"{code} download or validation failed: {error}", flush=True)
     metadata.update(validation_status="failed" if errors else "passed", errors=errors,
                     elapsed_seconds=(datetime.now(timezone.utc) - started).total_seconds())
     if not errors:
@@ -377,42 +377,42 @@ def download_global_indices(start_date="2020-01-01", end_date="2025-12-31", raw_
     with metadata_path.open("x", encoding="utf-8") as file:
         json.dump(metadata, file, ensure_ascii=False, indent=2)
     if errors:
-        raise RuntimeError(f"部分指数未通过下载/验证，未生成合并 CSV：{errors}；详情：{metadata_path}")
+        raise RuntimeError(f"Some index series failed to download or validate. Errors: {errors}. See {metadata_path}.")
     return (*raw_paths, csv_path, metadata_path)
 
 
 def _parse_us_indices_csv(content, start_date, end_date):
-    """校验 FRED CSV，仅截取请求区间，不填补或修改原始数值。"""
+    """Validate the FRED CSV and select the requested dates, preserving source values."""
     reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig")))
     columns = ["observation_date", *US_INDEX_SERIES]
     if reader.fieldnames != columns:
-        raise ValueError(f"FRED 返回的 CSV 列不符合预期：{reader.fieldnames!r}")
+        raise ValueError(f"Unexpected FRED CSV columns: {reader.fieldnames!r}")
     selected = []
     previous = None
     for row in reader:
         day = date.fromisoformat(row["observation_date"])
         if previous is not None and day <= previous:
-            raise ValueError("FRED 数据存在重复日期或日期顺序异常。")
+            raise ValueError("FRED observations contain duplicate or out-of-order dates.")
         previous = day
         if start_date <= day <= end_date:
             for series in US_INDEX_SERIES:
                 value = row[series]
                 if value in ("", "."):
-                    continue  # 保留假日/未发布记录的缺失标记。
+                    continue  # Preserve the missing marker for holidays and unpublished observations.
                 try:
                     number = Decimal(value)
                 except (InvalidOperation, TypeError) as error:
-                    raise ValueError(f"{day} 的 {series} 数值无效：{value!r}") from error
+                    raise ValueError(f"{day} has an invalid {series} value: {value!r}") from error
                 if not number.is_finite() or number <= 0:
-                    raise ValueError(f"{day} 的 {series} 数值无效：{value!r}")
+                    raise ValueError(f"{day} has an invalid {series} value: {value!r}")
             selected.append(row)
     if not selected:
-        raise ValueError("FRED 没有返回请求日期范围内的数据。")
+        raise ValueError("FRED returned no observations in the requested date range.")
     summary = {}
     for series in US_INDEX_SERIES:
         valid = [row for row in selected if row[series] not in ("", ".")]
         if not valid:
-            raise ValueError(f"请求区间内 {series} 没有有效收盘值。")
+            raise ValueError(f"{series} has no valid closing levels in the requested period.")
         summary[series] = {
             "name": US_INDEX_SERIES[series],
             "source_page": f"https://fred.stlouisfed.org/series/{series}",
@@ -429,15 +429,15 @@ def _parse_us_indices_csv(content, start_date, end_date):
 
 
 def download_us_indices(start_date="2020-01-01", end_date="2025-12-31", raw_dir=None):
-    """下载 VIX、Nasdaq-100、S&P 500 日收盘值，起止日期均包含。
+    """Download daily VIX, Nasdaq-100, and S&P 500 closes for inclusive dates.
 
-    使用无需 key 的 FRED 公开 CSV 导出接口，仅依赖 requests 和标准库。
-    返回原始响应、请求区间 CSV、元数据三个 Path；不会覆盖已有文件。
+    Use the public FRED CSV export with requests and the Python standard library.
+    Return paths to the original response, the date-filtered CSV, and its metadata.
     """
     start = date.fromisoformat(start_date)
     end = date.fromisoformat(end_date)
     if start > end or end >= datetime.now(timezone.utc).date():
-        raise ValueError("开始日期不能晚于结束日期，结束日期必须早于 UTC 今天。")
+        raise ValueError("The start date must be on or before the end date, and the end date must precede today in UTC.")
 
     params = {"id": ",".join(US_INDEX_SERIES), "cosd": start.isoformat(), "coed": end.isoformat()}
     endpoint = "https://fred.stlouisfed.org/graph/fredgraph.csv"
@@ -445,14 +445,14 @@ def download_us_indices(start_date="2020-01-01", end_date="2025-12-31", raw_dir=
     response = requests.get(endpoint, params=params, timeout=(15, 60))
     response.raise_for_status()
 
-    output_dir = Path(raw_dir) if raw_dir is not None else Path(__file__).resolve().parent / "raw"
+    output_dir = Path(raw_dir) if raw_dir is not None else Path(__file__).resolve().parents[1] / "raw"
     output_dir.mkdir(parents=True, exist_ok=True)
     retrieved = datetime.now(timezone.utc)
     stem = f"us_indices_daily_close_{retrieved:%Y%m%dT%H%M%SZ}_{uuid4().hex}"
     response_path = output_dir / f"{stem}_response.csv"
     data_path = output_dir / f"{stem}.csv"
     metadata_path = output_dir / f"{stem}_metadata.json"
-    # FRED 的多序列导出可能返回超出请求范围的历史，原始正文始终完整保留。
+    # Keep the entire FRED response, which may extend beyond the requested date range.
     with response_path.open("xb") as file:
         file.write(response.content)
     metadata = {
@@ -482,7 +482,7 @@ def download_us_indices(start_date="2020-01-01", end_date="2025-12-31", raw_dir=
         metadata.update(validation_status="failed", validation_error=str(error))
         with metadata_path.open("x", encoding="utf-8") as file:
             json.dump(metadata, file, ensure_ascii=False, indent=2)
-        raise ValueError(f"{error} 原始响应已保留：{response_path}") from error
+        raise ValueError(f"{error} Original response saved at {response_path}") from error
 
     with data_path.open("x", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=["observation_date", *US_INDEX_SERIES])
@@ -496,18 +496,18 @@ def download_us_indices(start_date="2020-01-01", end_date="2025-12-31", raw_dir=
     with metadata_path.open("x", encoding="utf-8") as file:
         json.dump(metadata, file, ensure_ascii=False, indent=2)
     for series, info in summary.items():
-        print(f"{series}: {info['valid_observations']} 个收盘值，"
-              f"{info['first_valid_date']} 至 {info['last_valid_date']}，"
-              f"{info['missing_observations']} 个缺失记录")
+        print(f"{series}: {info['valid_observations']} closing levels from "
+              f"{info['first_valid_date']} to {info['last_valid_date']}, "
+              f"{info['missing_observations']} missing records")
         if info["coverage_warning"]:
-            print(f"注意：{series} 的实际覆盖明显短于请求区间，详见元数据。")
+            print(f"{series} covers substantially less than the requested period. See the metadata.")
     return response_path, data_path, metadata_path
 
 
 def parse_api_day(value):
-    """兼容纯日期及 API 返回的日期时间；无时区标签按 UTC 解释。"""
+    """Parse a date or API timestamp, interpreting time zone-naive inputs as UTC."""
     if not isinstance(value, str):
-        raise ValueError("API 的 day 必须是日期或日期时间字符串。")
+        raise ValueError("The API day field must be a date or timestamp string.")
     try:
         return date.fromisoformat(value)
     except ValueError:
@@ -515,29 +515,29 @@ def parse_api_day(value):
     try:
         timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as error:
-        raise ValueError(f"无法识别 API 的 day：{value!r}") from error
+        raise ValueError(f"Unrecognized API day field: {value!r}") from error
     if timestamp.tzinfo is None:
         timestamp = timestamp.replace(tzinfo=timezone.utc)
     return timestamp.astimezone(timezone.utc).date()
 
 
 def validate_gold_data(data):
-    """仅校验，不修改接口返回的日期字符串、价格值或精度。"""
+    """Validate the API dates and prices while preserving their original representation."""
     if not isinstance(data, list) or not data:
-        raise ValueError("接口没有返回非空的日均价列表")
+        raise ValueError("The API returned no daily average prices.")
 
     days = []
     for index, row in enumerate(data, start=1):
         if not isinstance(row, dict) or not {"day", "avg_price"} <= row.keys():
-            raise ValueError(f"第 {index} 条记录缺少 day 或 avg_price")
+            raise ValueError(f"Row {index} is missing day or avg_price.")
         try:
             day = parse_api_day(row["day"])
         except ValueError as error:
-            raise ValueError(f"第 {index} 条记录日期无效：{row['day']!r}") from error
+            raise ValueError(f"Invalid date in row {index}: {row['day']!r}") from error
         price = row["avg_price"]
-        detail = (f"第 {index} 条记录（day={row['day']!r}）的 avg_price 无效："
-                  f"{price!r}，类型={type(price).__name__}")
-        # API 可能以字符串返回数据库小数。Decimal 校验避免丢失原始精度。
+        detail = (f"Row {index} (day={row['day']!r}) has an invalid avg_price: "
+                  f"{price!r}, type={type(price).__name__}")
+        # Validate numeric strings with Decimal to preserve their original precision.
         if isinstance(price, bool) or not isinstance(price, (str, int, float)):
             raise ValueError(detail)
         try:
@@ -546,17 +546,17 @@ def validate_gold_data(data):
             raise ValueError(detail) from error
         if not numeric_price.is_finite() or numeric_price <= 0:
             raise ValueError(detail)
-        # 用解析后的 UTC 日期验证排序和重复；CSV 仍保留原始 day 字符串。
+        # Check order and duplicates using UTC dates and export the original day strings.
         days.append(day.isoformat())
     if len(set(days)) != len(days) or days != sorted(days):
-        raise ValueError("数据日期重复或顺序异常")
+        raise ValueError("The data contain duplicate or out-of-order dates.")
     return days
 
 
 def save_gold_data(data, raw_response, params, raw_dir=None):
-    """先保留原始响应；通过校验后另存便于 R 读取的 CSV。"""
-    # 使用脚本位置定位 raw，从任意工作目录运行均可。
-    raw_dir = Path(raw_dir) if raw_dir is not None else Path(__file__).resolve().parent / "raw"
+    """Save the raw response first and write a CSV for R after validation."""
+    # Resolve the raw directory relative to the script.
+    raw_dir = Path(raw_dir) if raw_dir is not None else Path(__file__).resolve().parents[1] / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     retrieved = datetime.now(timezone.utc)
     stem = f"gold_daily_average_{retrieved:%Y%m%dT%H%M%SZ}_{uuid4().hex}"
@@ -564,7 +564,7 @@ def save_gold_data(data, raw_response, params, raw_dir=None):
     csv_path = raw_dir / f"{stem}.csv"
     metadata_path = raw_dir / f"{stem}_metadata.json"
 
-    # x 模式拒绝覆盖；JSON 保留响应正文原始字节，CSV 不填补或改写价格。
+    # Use exclusive creation to preserve existing files and keep response bytes and source values.
     with json_path.open("xb") as file:
         file.write(raw_response)
     metadata = {
@@ -583,7 +583,7 @@ def save_gold_data(data, raw_response, params, raw_dir=None):
         metadata.update(validation_status="failed", validation_error=str(error))
         with metadata_path.open("x", encoding="utf-8") as file:
             json.dump(metadata, file, ensure_ascii=False, indent=2)
-        raise ValueError(f"{error}。未生成 CSV；原始响应已保留在 {json_path}") from error
+        raise ValueError(f"{error} The original response was saved at {json_path}") from error
 
     with csv_path.open("x", encoding="utf-8", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=["day", "avg_price"], extrasaction="ignore")
@@ -598,13 +598,13 @@ def save_gold_data(data, raw_response, params, raw_dir=None):
 
 
 def main():
-    # UTC 日期生成 Unix 秒级时间戳，避免数字与日期注释不一致。
+    # Convert UTC date bounds to Unix timestamps.
     startTimestamp = int(datetime(2020, 1, 1, tzinfo=timezone.utc).timestamp())
     endTimestamp = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
 
     api_key = os.environ.get("GOLD_API_KEY")
     if not api_key:
-        raise SystemExit("请先在当前终端配置环境变量 GOLD_API_KEY。")
+        raise SystemExit("Set the GOLD_API_KEY environment variable before running the gold downloader.")
 
     url = "https://api.gold-api.com/history"
     params = {
@@ -624,7 +624,7 @@ def main():
     response.raise_for_status()
     data = response.json()
     paths = save_gold_data(data, response.content, params)
-    print(f"已保存 {len(data)} 条日均价，实际覆盖 {data[0]['day']} 至 {data[-1]['day']}：")
+    print(f"Saved {len(data)} daily averages from {data[0]['day']} to {data[-1]['day']}.")
     for path in paths:
         print(path)
     return data

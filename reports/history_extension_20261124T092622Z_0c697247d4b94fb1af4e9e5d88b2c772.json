@@ -6,7 +6,7 @@
   "series": {
     "gold": {
       "status": "not_extended",
-      "reason": "当前进程没有 GOLD_API_KEY；黄金保持原样，请在已配置有效密钥的终端用 --only gold 补下载。"
+      "reason": "GOLD_API_KEY was unavailable. Set a valid key and rerun with --only gold."
     },
     "hsi": {
       "status": "extended",
@@ -95,15 +95,15 @@
     },
     "vix": {
       "status": "not_extended",
-      "reason": "FRED 请求失败：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+      "reason": "FRED request failed: 'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
     },
     "nasdaq100": {
       "status": "not_extended",
-      "reason": "FRED 请求失败：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+      "reason": "FRED request failed: 'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
     },
     "sp500": {
       "status": "not_extended",
-      "reason": "S&P500 跨来源重叠期核对需要 FRED：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+      "reason": "The S&P 500 provider-overlap check requires FRED: 'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
     },
     "dxy": {
       "status": "extended",
@@ -134,11 +134,11 @@
     },
     "dgs2": {
       "status": "not_extended",
-      "reason": "FRED 请求失败：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+      "reason": "FRED request failed: 'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
     },
     "dgs10": {
       "status": "not_extended",
-      "reason": "FRED 请求失败：'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
+      "reason": "FRED request failed: 'utf-8' codec can't decode byte 0xad in position 16: invalid start byte"
     }
   },
   "paid_api_cost": 0,

@@ -48,7 +48,7 @@
     },
     "sp500": {
       "status": "not_extended",
-      "reason": "S&P500 Yahoo/FRED 重叠期核对未通过，原文件不变。"
+      "reason": "The Yahoo Finance and FRED S&P 500 overlap check failed."
     },
     "dgs2": {
       "status": "extended",

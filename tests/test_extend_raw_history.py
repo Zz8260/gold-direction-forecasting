@@ -1,4 +1,4 @@
-"""历史前补的格式与原记录保留验证；不访问网络、不修改实际 raw。"""
+"""Test that backfilling preserves the raw CSV format and original observations."""
 import copy
 import io
 import importlib.util
@@ -63,10 +63,10 @@ class ExtensionTests(unittest.TestCase):
 
     def test_csi300_alternative_validates_identity_and_uses_close(self):
         payload = {"code": 0, "data": {"sh000300": {
-            "qt": {"sh000300": ["1", "沪深300", "000300"]},
+            "qt": {"sh000300": ["1", "\u6caa\u6df1300", "000300"]},
             "day": [["2010-01-04", "3600.00", "3535.23", "3700.00", "3500.00"]]}}}
         self.assertEqual(extension.parse_csi300_tencent(json.dumps(payload)), {"2010-01-04": "3535.23"})
-        payload["data"]["sh000300"]["qt"]["sh000300"][1] = "上证指数"
+        payload["data"]["sh000300"]["qt"]["sh000300"][1] = "\u4e0a\u8bc1\u6307\u6570"
         with self.assertRaises(ValueError):
             extension.parse_csi300_tencent(json.dumps(payload))
 

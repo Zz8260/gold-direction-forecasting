@@ -1,4 +1,4 @@
-"""离线回归验证，不访问 API，也不向项目 raw 写入测试数据。"""
+"""Test the gold downloader with offline fixtures and temporary output directories."""
 
 import csv
 import importlib.util
@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 
-script = Path(__file__).resolve().parents[1] / "data" / "download_functions.py"
+script = Path(__file__).resolve().parents[1] / "data" / "data_capture" / "download_functions.py"
 spec = importlib.util.spec_from_file_location("gold_downloader", script)
 downloader = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(downloader)
@@ -49,7 +49,7 @@ class DailyGoldDateTests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             body = json.dumps(rows).encode()
-            with self.assertRaisesRegex(ValueError, "重复"):
+            with self.assertRaisesRegex(ValueError, "duplicate"):
                 downloader.save_gold_data(rows, body, {}, directory)
             root = Path(directory)
             self.assertEqual(list(root.glob("*.csv")), [])
@@ -73,7 +73,7 @@ class DailyGoldDateTests(unittest.TestCase):
             with self.subTest(price=price), tempfile.TemporaryDirectory() as directory:
                 rows = [{"day": "2020-01-01 00:00:00", "avg_price": price}]
                 body = json.dumps(rows).encode()
-                with self.assertRaisesRegex(ValueError, "第 1 条记录.*avg_price"):
+                with self.assertRaisesRegex(ValueError, "Row 1.*avg_price"):
                     downloader.save_gold_data(rows, body, {}, directory)
                 root = Path(directory)
                 self.assertEqual(list(root.glob("*.csv")), [])

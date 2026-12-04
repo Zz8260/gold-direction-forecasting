@@ -1,14 +1,17 @@
-"""下载美元指数 DXY 和美国2/10年期国债日收益率，只输出 CSV 与说明 JSON。"""
+"""Download DXY closes and 2- and 10-year Treasury yields as CSV and metadata."""
 
 import argparse
 
-from data.data_capture.download_functions import download_us_macro
+if __package__:
+    from .download_functions import download_us_macro
+else:
+    from download_functions import download_us_macro
 
 
 def main():
-    parser = argparse.ArgumentParser(description="下载 DXY、DGS2、DGS10 日频历史数据")
-    parser.add_argument("--start", default="2020-01-01", help="开始日期，YYYY-MM-DD（包含）")
-    parser.add_argument("--end", default="2025-12-31", help="结束日期，YYYY-MM-DD（包含）")
+    parser = argparse.ArgumentParser(description="Download daily DXY, DGS2, and DGS10 data.")
+    parser.add_argument("--start", default="2020-01-01", help="Inclusive start date (YYYY-MM-DD)")
+    parser.add_argument("--end", default="2025-12-31", help="Inclusive end date (YYYY-MM-DD)")
     args = parser.parse_args()
     for path in download_us_macro(args.start, args.end):
         print(path)

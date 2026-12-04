@@ -1,4 +1,4 @@
-"""美元指数及国债收益率离线验证，无真实 API 请求。"""
+"""Test the dollar index and Treasury yield download with mocked responses."""
 
 import csv
 import importlib.util
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-path = Path(__file__).resolve().parents[1] / "data" / "download_functions.py"
+path = Path(__file__).resolve().parents[1] / "data" / "data_capture" / "download_functions.py"
 spec = importlib.util.spec_from_file_location("macro_downloader", path)
 downloader = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(downloader)

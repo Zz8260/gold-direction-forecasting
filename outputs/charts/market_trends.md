@@ -1,51 +1,51 @@
-# 市场走势分类图表
+# Market trends
 
-读取当前 data/raw 中的数据，按 CSV 日期标签分组展示完整有效时间范围。
-图表不再次调整日期，原始数据不改写、不填补。
-运行：Rscript --vanilla data/raw/plot.R。
-输出：outputs/charts/market_trends.md、market_trends.Rmd 及五张 PNG 图片。
-本文件以 knitr spin 语法编写：这些文字注释是 Markdown，#+ 标记代码块。
+Plot each group of market series over its available date range using the stored CSV labels.
+Use the original dates and available observations.
+Run from the project root with `Rscript --vanilla data/raw/plot.R`.
+The output directory contains a Markdown overview, its R Markdown source, and five PNG figures.
+This script uses knitr spin syntax. The `#'` comments are prose and `#+` starts a code chunk.
 
 
 
-## 1. 股票指数：统一基准比较走势
+## 1. Global equity index trends
 
-六个股票指数在首个共同有效交易日设为 **100**，比较相对变化。
-这里只统一基准，没有换汇，也不代表包含分红再投资的总回报。
-各市场同日标签不等于信息同时可得。
+Set each index to **100** on the first date with a close for all six markets.
+Each series shows relative changes in its local-currency price index.
+Markets with the same date label can close at different times.
 
 ![](01_equity_indices.png)
 
-## 2. 美国国债收益率：DGS2 与 DGS10
+## 2. US Treasury yields
 
-两个期限使用同一百分比纵轴，不进行基准化。
-例如 **4.25%** 是年化收益率，不是债券价格或投资回报。
+Both maturities share an axis in annual percent.
+A value of **4.25%** represents the annualized market yield.
 
 ![](02_treasury_yields.png)
 
-## 3. 黄金日均价格
+## 3. Daily average gold price
 
-单位为美元／金衡盎司。黄金为 UTC 日均价，并非每日收盘价。
+Gold is the provider's UTC daily average in USD per troy ounce.
 
 ![](03_gold_price.png)
 
-## 4. 美元指数 DXY
+## 4. US Dollar Index (DXY)
 
-单独展示美元指数每日收盘点位，不与不同单位的其他类别混用同一纵轴。
+DXY is shown in daily closing index points.
 
 ![](04_dollar_index.png)
 
-## 5. 市场波动指标 VIX
+## 5. Cboe Volatility Index (VIX)
 
-VIX 表示预期波动程度，单独展示其收盘点位，不当作股票价格或累计收益。
+VIX is shown separately in volatility index points.
 
 ![](05_vix.png)
 
-## 数据覆盖与缺失值
+## Data coverage
 
-下表根据当前 CSV 计算。Missing 是源表缺失行数，可能来自跨市场日历外连接，
-不可直接解释为漏报交易日。股票图从共同基准日开始，表中显示完整源覆盖。
-所有图仅连接实际有效观测；超过 7 天的数据间隔断开连线。
+Missing counts come from the source CSVs and can reflect dates introduced by an outer join.
+The table shows the full source coverage, while the equity chart starts on the common base date.
+The charts connect available observations and break the line at gaps longer than seven days.
 
 |Indicator        |Unit                    |Start      |End        | Valid| Missing|
 |:----------------|:-----------------------|:----------|:----------|-----:|-------:|

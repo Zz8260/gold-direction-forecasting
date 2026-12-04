@@ -1,10 +1,10 @@
 {
   "dataset": "hsi",
   "data_file": "hsi_raw.csv",
-  "description_zh": "原始日期及数值列拆分保存；所有行和缺失标记保持原样。JSON 为字段与来源说明。 历史扩展至2010–2025；原有记录不变；2010–2019补充来源、原始响应及验证见 reports/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772.json。source_details 保留初次下载信息。",
+  "description_zh": "The series was split from the original snapshot. This JSON describes the columns and provenance. Coverage extends to 2010–2025. See reports/history_extension_20261124T092622Z_0c697247d4b94fb1af4e9e5d88b2c772.json for the 2010–2019 sources, raw responses, and checks. The source_details field describes the original download.",
   "columns": {
-    "observation_date": "源数据观测日期，格式未改写；不代表可获得数据的发布时间",
-    "HSI": "恒生指数收盘点位，HKD 计价口径"
+    "observation_date": "Provider observation date in the original format.",
+    "HSI": "Hang Seng Index closing level, on an HKD basis"
   },
   "rows": 4029,
   "valid_observations": 3938,

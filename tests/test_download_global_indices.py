@@ -1,4 +1,4 @@
-"""四市场下载的离线回归测试；模拟响应只写入临时目录。"""
+"""Test the international index downloader using mocked responses and temporary directories."""
 
 import csv
 import importlib.util
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-script = Path(__file__).resolve().parents[1] / "data" / "download_functions.py"
+script = Path(__file__).resolve().parents[1] / "data" / "data_capture" / "download_functions.py"
 spec = importlib.util.spec_from_file_location("global_downloader", script)
 downloader = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(downloader)
@@ -27,7 +27,7 @@ def yahoo_body(code, dates=None, closes=None):
     }]}}).encode()
 
 
-CSI_BODY = json.dumps({"rc": 0, "data": {"code": "000300", "name": "沪深300", "market": 1,
+CSI_BODY = json.dumps({"rc": 0, "data": {"code": "000300", "name": "\u6caa\u6df1300", "market": 1,
     "klines": ["2020-01-02,4121.35,4152.24,4172.66,4121.35,182116772"]}}).encode()
 
 

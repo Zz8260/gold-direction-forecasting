@@ -1,10 +1,10 @@
 {
   "dataset": "dgs2",
   "data_file": "dgs2_raw.csv",
-  "description_zh": "原始日期及数值列拆分保存；所有行和缺失标记保持原样。JSON 为字段与来源说明。 历史扩展至2010–2025；原有记录不变；2010–2019补充来源、原始响应及验证见 reports/history_extension_20261124T092756Z_32782c881ecf478ea803de3229b41d93.json。source_details 保留初次下载信息。",
+  "description_zh": "The series was split from the original snapshot. This JSON describes the columns and provenance. Coverage extends to 2010–2025. See reports/history_extension_20261124T092756Z_32782c881ecf478ea803de3229b41d93.json for the 2010–2019 sources, raw responses, and checks. The source_details field describes the original download.",
   "columns": {
-    "observation_date": "源数据观测日期，格式未改写；不代表可获得数据的发布时间",
-    "DGS2": "美国2年期固定期限国债市场收益率，年化百分数；4.25代表4.25%"
+    "observation_date": "Provider observation date in the original format.",
+    "DGS2": "US two-year Treasury constant-maturity market yield in annual percent"
   },
   "rows": 4487,
   "valid_observations": 4001,

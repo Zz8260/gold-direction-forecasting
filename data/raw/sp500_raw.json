@@ -1,9 +1,9 @@
 {
   "dataset": "sp500",
   "data_file": "sp500_raw.csv",
-  "description_zh": "原始日期及数值列拆分保存；所有行和缺失标记保持原样。JSON 为字段与来源说明。 历史扩展至2010–2025；原有记录不变；2010–2019补充来源、原始响应及验证见 reports/history_extension_20261124T093013Z_0ccc272a6d8c4708adfef5375fca16ec.json。source_details 保留初次下载信息。 补充期优先使用FRED可获得的历史，更早部分使用Yahoo ^GSPC同一S&P500价格指数，两位小数；跨来源差异记录于报告，原2020–2025记录未改写。",
+  "description_zh": "The series was split from the original snapshot. This JSON describes the columns and provenance. Coverage extends to 2010–2025. See reports/history_extension_20261124T093013Z_0ccc272a6d8c4708adfef5375fca16ec.json for the 2010–2019 sources, raw responses, and checks. The source_details field describes the original download. Earlier S&P 500 prices use FRED where available and Yahoo Finance ^GSPC for earlier dates, to two decimal places. The audit compares both providers.",
   "columns": {
-    "observation_date": "源数据观测日期，格式未改写；不代表可获得数据的发布时间",
+    "observation_date": "Provider observation date in the original format.",
     "SP500": "SP500"
   },
   "rows": 4082,

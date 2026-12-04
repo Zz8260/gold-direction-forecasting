@@ -1,4 +1,4 @@
-"""离线拆分并统一命名 raw 文件；旧文件完整归档，不改变日期、价格或缺失标记。"""
+"""Split and standardize existing raw files offline, preserving source dates, values, and missing markers."""
 
 import argparse
 import csv
@@ -27,23 +27,23 @@ def latest_dataset(raw, prefix):
         csv_path = raw / meta.get("data_file", path.name.replace("_metadata.json", ".csv"))
         if meta.get("validation_status") == "passed" and csv_path.is_file():
             return csv_path, path, meta
-    raise FileNotFoundError(f"找不到完整的 {prefix} 数据和说明。")
+    raise FileNotFoundError(f"The {prefix} snapshot or its metadata is missing.")
 
 
 def standardize_raw_files(data_dir=None, split_all=True):
-    data_dir = Path(data_dir) if data_dir is not None else Path(__file__).resolve().parent
+    data_dir = Path(data_dir) if data_dir is not None else Path(__file__).resolve().parents[1]
     raw = data_dir / "raw"
     international = latest_dataset(raw, "global_indices_daily_close_")
     american = latest_dataset(raw, "us_indices_daily_close_")
     macro = latest_dataset(raw, "us_macro_daily_")
     gold_meta_paths = sorted(raw.glob("gold_daily_average_*_metadata.json"), reverse=True)
     if not gold_meta_paths or not (raw / "gold_daily_avg.csv").is_file():
-        raise FileNotFoundError("找不到黄金 CSV 和说明。")
+        raise FileNotFoundError("The gold CSV or its metadata is missing.")
     gold_meta_path = gold_meta_paths[0]
     gold = (raw / "gold_daily_avg.csv", gold_meta_path,
             json.loads(gold_meta_path.read_text(encoding="utf-8")))
 
-    # 每项：新名称、源数据组、日期列、指标列；None 表示保留合并表。
+    # Each entry names the output, data group, date, and value columns. None keeps a combined table.
     plan = [("gold", gold, "day", "avg_price")]
     plan += [(name, international, "observation_date", column) for name, column in (
         ("hsi", "HSI"), ("csi300", "CSI300"),
@@ -62,16 +62,16 @@ def standardize_raw_files(data_dir=None, split_all=True):
     known.update(path for path in old_files if path.name.startswith((
         "global_indices_daily_close_", "us_indices_daily_close_", "us_macro_daily_")))
     if set(old_files) - known:
-        raise ValueError("raw 存在未识别的数据文件，停止以避免移动无关数据。")
+        raise ValueError("Unrecognized files are present in the raw directory. Standardization stopped.")
     if any(path.is_symlink() or not path.is_file() for path in old_files):
-        raise ValueError("不处理符号链接或非普通文件。")
+        raise ValueError("Standardization requires regular files.")
     old_hashes = {path.name: sha256(path) for path in old_files}
     now = datetime.now(timezone.utc)
     archive_name = f"raw_before_standardization_{now:%Y%m%dT%H%M%SZ}_{uuid4().hex}"
     archive = data_dir / "archive" / archive_name
     new_names = [f"{name}_raw{extension}" for name, *_ in plan for extension in (".csv", ".json")]
     if any((raw / name).exists() for name in new_names):
-        raise FileExistsError("标准化目标已存在，停止以防覆盖。")
+        raise FileExistsError("A standardized output already exists. Standardization stopped.")
 
     with tempfile.TemporaryDirectory(prefix="raw_staging_", dir=data_dir) as temporary:
         stage = Path(temporary)
@@ -79,9 +79,9 @@ def standardize_raw_files(data_dir=None, split_all=True):
             columns, rows = read_csv(source)
             selected_columns = [date_column, value_column] if value_column else columns
             if not set(selected_columns) <= set(columns):
-                raise ValueError(f"{source.name} 缺少 {selected_columns}")
+                raise ValueError(f"{source.name} is missing one or more required columns: {selected_columns}")
             if len(rows) != meta["rows"]:
-                raise ValueError(f"{source.name} 的行数与元数据不一致。")
+                raise ValueError(f"{source.name} has a row count that differs from its metadata.")
             output = stage / f"{name}_raw.csv"
             if selected_columns == columns:
                 shutil.copyfile(source, output)
@@ -90,11 +90,11 @@ def standardize_raw_files(data_dir=None, split_all=True):
                     writer = csv.DictWriter(file, fieldnames=selected_columns, extrasaction="ignore")
                     writer.writeheader()
                     writer.writerows(rows)
-            # 按字符串逐行核对，确保小数末尾零、日期和所有空值原样保留。
+            # Compare rows as strings to preserve trailing zeros, dates, and missing markers.
             saved_columns, saved = read_csv(output)
             expected = [{key: row[key] for key in selected_columns} for row in rows]
             if saved_columns != selected_columns or saved != expected:
-                raise ValueError(f"{name} 拆分后的数据与来源不一致。")
+                raise ValueError(f"{name} differs from the source after splitting.")
             details = dict(meta.get("series", {}).get(value_column, {})) if value_column else {}
             for key in ("raw_response_file", "cached_response_path"):
                 details.pop(key, None)
@@ -102,8 +102,8 @@ def standardize_raw_files(data_dir=None, split_all=True):
                      if value_column else rows)
             description = {
                 "dataset": name, "data_file": output.name,
-                "description_zh": "原始日期及数值列拆分保存；所有行和缺失标记保持原样。JSON 为字段与来源说明。",
-                "columns": {date_column: "源数据观测日期，格式未改写；不代表可获得数据的发布时间",
+                "description_zh": "The series was split from the original snapshot. This JSON describes the columns and provenance.",
+                "columns": {date_column: "Provider observation date in the original format.",
                             **{key: meta.get("columns", {}).get(key, key) for key in selected_columns if key != date_column}},
                 "rows": len(rows), "valid_observations": len(valid),
                 "missing_observations": len(rows) - len(valid),
@@ -126,7 +126,7 @@ def standardize_raw_files(data_dir=None, split_all=True):
             (stage / f"{name}_raw.json").write_text(
                 json.dumps(description, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-        # 所有输出通过比对后才归档旧文件；任何搬移异常时恢复原始布局。
+        # Verify all outputs before archiving the originals. Restore the original layout if the move fails.
         archive.mkdir(parents=True, exist_ok=False)
         moved, installed = [], []
         try:
@@ -150,13 +150,13 @@ def standardize_raw_files(data_dir=None, split_all=True):
             "organized_at_utc": now.isoformat(), "original_sha256": old_hashes,
             "standardized_files": new_names,
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"已整理 {len(plan)} 组数据，共 {len(new_names)} 个文件。")
-    print(f"旧文件完整归档：{archive}")
+    print(f"Standardized {len(plan)} data groups into {len(new_names)} files.")
+    print(f"Original files archived at {archive}")
     return archive, new_names
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="拆分并统一命名现有 raw 数据，不联网")
-    parser.add_argument("--keep-other-groups", action="store_true", help="仅拆国际四指数，保留美国指数及宏观合并表")
+    parser = argparse.ArgumentParser(description="Split and standardize existing raw files offline.")
+    parser.add_argument("--keep-other-groups", action="store_true", help="Split the four international equity indices and keep the combined US and macro tables.")
     args = parser.parse_args()
     standardize_raw_files(split_all=not args.keep_other_groups)

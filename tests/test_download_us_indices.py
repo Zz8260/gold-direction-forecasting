@@ -1,4 +1,4 @@
-"""指数下载的离线测试：模拟接口响应，不消耗 API 请求。"""
+"""Test the US index downloader with mocked responses."""
 
 import importlib.util
 import json
@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 
-script = Path(__file__).resolve().parents[1] / "data" / "download_functions.py"
+script = Path(__file__).resolve().parents[1] / "data" / "data_capture" / "download_functions.py"
 spec = importlib.util.spec_from_file_location("market_downloader", script)
 downloader = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(downloader)
@@ -53,7 +53,7 @@ class USIndicesTests(unittest.TestCase):
         response = Mock(content=b"<html>Service unavailable</html>")
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(downloader.requests, "get", return_value=response):
-                with self.assertRaisesRegex(ValueError, "CSV 列"):
+                with self.assertRaisesRegex(ValueError, "CSV columns"):
                     downloader.download_us_indices("2020-01-01", "2020-01-03", directory)
             files = list(Path(directory).iterdir())
             self.assertEqual(len(files), 2)
