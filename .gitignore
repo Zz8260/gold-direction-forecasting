@@ -14,7 +14,7 @@ venv/
 ._*
 ~$*
 
-# Generated caches and temporary files
+# Generated caches, notebook checkpoints, and LaTeX intermediates
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -32,7 +32,7 @@ __pycache__/
 /R/README_submission.txt
 /outputs/gold_direction_presentation.pptx
 
-# Local credentials and private keys
+# Machine-local credential files and private keys
 .netrc
 credentials.json
 secrets.json
