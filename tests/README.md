@@ -8,3 +8,9 @@ Install `requests` in the Python environment and run from the project root.
 python3.12 -m pip install requests
 python3.12 -m unittest discover -s tests -v
 ```
+
+To run only the backfill and record-preservation tests, narrow discovery to the history extension module.
+
+```sh
+python3.12 -m unittest discover -s tests -p 'test_extend_raw_history.py' -v
+```
