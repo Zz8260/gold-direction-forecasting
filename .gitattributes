@@ -1,2 +1,5 @@
 # Keep source data bytes compatible with the SHA-256 in the accompanying metadata.
 /data/raw/*_raw.csv -text
+
+# Mark the rendered R Markdown report as generated.
+/R/report.html linguist-generated=true
