@@ -10,3 +10,5 @@
 | [`xgboost/`](xgboost/) | Outputs from a separate XGBoost experiment, including its fitted model, predictions, and selection results. |
 
 For the report's model comparisons and tuning results, use [`R/report_outputs/`](../R/report_outputs/). Regenerate the standalone market figures with `Rscript --vanilla data/raw/plot.R` from the project root.
+
+The [gold price chart](charts/03_gold_price.png) shows the observed price level over time. The [XGBoost learning curve](xgboost/learning_curve.csv) records training and validation performance by round for the separate notebook experiment. The presentation summarizes the report's results and can be opened directly as a PDF.
